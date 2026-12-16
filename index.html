@@ -1,0 +1,1734 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>QuantPulse | Real-Time Intraday Quantitative Terminal</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+          },
+          colors: {
+            terminal: {
+              bg: '#09090b',
+              panel: '#111318',
+              panelAlt: '#161922',
+              border: '#222631',
+              bull: '#c5ff00',
+              bear: '#ff3b5c',
+              vwap: '#38bdf8',
+              warn: '#f59e0b',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #09090b;
+      color: #e4e4e7;
+      font-family: 'Inter', sans-serif;
+      overflow-x: hidden;
+    }
+    /* Custom subtle scrollbars for terminal tables and panels */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #09090b;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #27272a;
+      border-radius: 3px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #3f3f46;
+    }
+    .pulse-dot {
+      animation: pulse-ring 1.8s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+    }
+    @keyframes pulse-ring {
+      0% { transform: scale(0.9); opacity: 1; }
+      50% { transform: scale(1.3); opacity: 0.5; }
+      100% { transform: scale(0.9); opacity: 1; }
+    }
+    canvas {
+      touch-action: none;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-[#09090b] text-zinc-100 antialiased selection:bg-[#c5ff00]/20 selection:text-[#c5ff00]">
+
+  <!-- ==================== TOP CONTROL BAR ==================== -->
+  <header class="sticky top-0 z-30 bg-[#09090b]/95 backdrop-blur border-b border-[#222631] px-3 sm:px-5 py-2.5">
+    <div class="max-w-[1680px] mx-auto flex flex-wrap items-center justify-between gap-3">
+      <!-- Brand & Live Status -->
+      <div class="flex items-center gap-3">
+        <div class="flex items-center gap-2">
+          <div class="w-7 h-7 rounded bg-[#c5ff00] text-[#09090b] flex items-center justify-center font-mono font-bold text-sm shadow-[0_0_12px_rgba(197,255,0,0.35)]">
+            QP
+          </div>
+          <div>
+            <h1 class="text-sm sm:text-base font-bold tracking-tight text-white leading-none">
+              Quant<span class="text-[#c5ff00]">Pulse</span>
+            </h1>
+            <p class="text-[10px] font-mono text-zinc-500 uppercase tracking-wider mt-0.5">Intraday Quant Engine</p>
+          </div>
+        </div>
+
+        <!-- Connection Pill -->
+        <div id="statusPill" class="flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-[#222631] bg-[#111318] text-[11px] font-mono">
+          <span id="statusDot" class="w-2 h-2 rounded-full bg-amber-400 pulse-dot"></span>
+          <span id="statusText" class="text-amber-400 font-semibold">CONNECTING...</span>
+        </div>
+      </div>
+
+      <!-- Controls: Asset, Timeframe, Refresh -->
+      <div class="flex flex-wrap items-center gap-2">
+        <!-- Asset Selector -->
+        <div class="flex items-center bg-[#111318] border border-[#222631] rounded-lg px-2 py-1">
+          <label for="symbolSelect" class="text-[10px] font-mono text-zinc-500 uppercase mr-2">Asset</label>
+          <select id="symbolSelect" class="bg-transparent text-xs sm:text-sm font-mono font-semibold text-white focus:outline-none cursor-pointer pr-1">
+            <option value="BTCUSDT" class="bg-[#111318]">BTCUSDT (Binance)</option>
+            <option value="ETHUSDT" class="bg-[#111318]">ETHUSDT (Binance)</option>
+            <option value="SOLUSDT" class="bg-[#111318]">SOLUSDT (Binance)</option>
+            <option value="BNBUSDT" class="bg-[#111318]">BNBUSDT (Binance)</option>
+            <option value="SIMULATED_EQ" class="bg-[#111318]">Simulated Equity (Intraday)</option>
+          </select>
+        </div>
+
+        <!-- Timeframe Selector -->
+        <div class="flex items-center bg-[#111318] border border-[#222631] rounded-lg p-0.5 font-mono text-xs" id="tfGroup">
+          <button data-tf="1m" class="tf-btn px-2.5 py-1 rounded-md font-semibold transition-colors bg-[#c5ff00] text-[#09090b]">1m</button>
+          <button data-tf="5m" class="tf-btn px-2.5 py-1 rounded-md font-semibold transition-colors text-zinc-400 hover:text-white">5m</button>
+          <button data-tf="15m" class="tf-btn px-2.5 py-1 rounded-md font-semibold transition-colors text-zinc-400 hover:text-white">15m</button>
+        </div>
+
+        <!-- Manual Refresh Button -->
+        <button id="refreshBtn" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#111318] hover:bg-[#1a1e29] border border-[#222631] text-xs font-mono text-zinc-300 hover:text-white transition-colors cursor-pointer" title="Refetch historical candles & retrain ML model">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+          </svg>
+          <span class="hidden sm:inline">Refresh</span>
+        </button>
+
+        <!-- Live Price Readout -->
+        <div class="hidden md:flex flex-col items-end pl-2 border-l border-[#222631]">
+          <span id="headerPrice" class="font-mono font-bold text-sm text-white">--</span>
+          <span id="headerChange" class="font-mono text-[11px] text-zinc-400">--</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN DASHBOARD CONTENT ==================== -->
+  <main class="flex-1 max-w-[1680px] w-full mx-auto px-3 sm:px-5 py-4 space-y-4">
+
+    <!-- 1. HERO PREDICTION BANNER -->
+    <section class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-12 gap-3">
+      <!-- Directional Probability Meter (5 cols) -->
+      <div class="xl:col-span-5 bg-[#111318] border border-[#222631] rounded-xl p-4 flex flex-col justify-between">
+        <div class="flex items-center justify-between gap-2 mb-2">
+          <span class="text-[11px] font-mono uppercase tracking-wider text-zinc-400">Next-Candle Directional Probability</span>
+          <span id="signalBadge" class="px-2.5 py-0.5 rounded text-[11px] font-mono font-bold bg-zinc-800 text-zinc-300 border border-zinc-700">
+            INITIALIZING
+          </span>
+        </div>
+        <div class="flex items-baseline justify-between font-mono mb-2">
+          <div>
+            <span class="text-[11px] text-zinc-400 block">P(GREEN)</span>
+            <span id="probGreenText" class="text-2xl sm:text-3xl font-bold text-[#c5ff00]">50.0%</span>
+          </div>
+          <div class="text-center px-2">
+            <span class="text-[10px] text-zinc-500 block">BAR CLOSE IN</span>
+            <span id="candleCountdown" class="text-sm font-semibold text-zinc-200">00:00</span>
+          </div>
+          <div class="text-right">
+            <span class="text-[11px] text-zinc-400 block">P(RED)</span>
+            <span id="probRedText" class="text-2xl sm:text-3xl font-bold text-[#ff3b5c]">50.0%</span>
+          </div>
+        </div>
+        <!-- Probability Progress Bar -->
+        <div class="w-full h-2.5 bg-[#1b1f2a] rounded-full overflow-hidden flex border border-[#222631]">
+          <div id="probGreenBar" class="h-full bg-[#c5ff00] transition-all duration-300" style="width: 50%"></div>
+          <div id="probRedBar" class="h-full bg-[#ff3b5c] transition-all duration-300" style="width: 50%"></div>
+        </div>
+      </div>
+
+      <!-- Expected Range & Market Regime (3 cols) -->
+      <div class="xl:col-span-3 bg-[#111318] border border-[#222631] rounded-xl p-4 flex flex-col justify-between">
+        <div class="flex items-center justify-between mb-1">
+          <span class="text-[11px] font-mono uppercase tracking-wider text-zinc-400">EWMA Vol Forecast</span>
+          <span id="regimeBadge" class="px-2 py-0.5 rounded text-[10px] font-mono font-semibold bg-[#38bdf8]/15 text-[#38bdf8] border border-[#38bdf8]/30">
+            ANALYZING
+          </span>
+        </div>
+        <div class="my-1">
+          <div class="flex items-baseline gap-2 font-mono">
+            <span id="expectedRangeDollar" class="text-xl sm:text-2xl font-bold text-amber-400">--</span>
+            <span id="expectedRangePct" class="text-xs text-amber-400/80">(--%)</span>
+          </div>
+          <p class="text-[11px] text-zinc-500 mt-0.5">Expected next-candle 1σ range (λ=0.94)</p>
+        </div>
+        <div class="flex items-center justify-between text-[11px] font-mono pt-2 border-t border-[#222631]">
+          <span class="text-zinc-400">Hurst (H): <strong id="heroHurst" class="text-white">--</strong></span>
+          <span class="text-zinc-400">Vol Regime: <strong id="heroVolRegime" class="text-amber-400">--</strong></span>
+        </div>
+      </div>
+
+      <!-- Triple-Barrier Trade Levels & Walk-Forward Accuracy (4 cols) -->
+      <div class="md:col-span-2 xl:col-span-4 bg-[#111318] border border-[#222631] rounded-xl p-4 flex flex-col justify-between">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-[11px] font-mono uppercase tracking-wider text-zinc-400">Triple-Barrier Levels (ATR)</span>
+          <span class="text-[11px] font-mono text-zinc-400">
+            WF Accuracy (30b): <strong id="wfAccuracy" class="text-[#c5ff00]">--%</strong>
+          </span>
+        </div>
+        <div class="grid grid-cols-3 gap-2 font-mono">
+          <div class="bg-[#0d0f14] border border-[#222631] rounded-lg p-2">
+            <span class="text-[10px] text-zinc-500 block">CURRENT</span>
+            <span id="tbCurrent" class="text-xs sm:text-sm font-bold text-white">--</span>
+          </div>
+          <div class="bg-[#0d0f14] border border-[#c5ff00]/25 rounded-lg p-2">
+            <span class="text-[10px] text-[#c5ff00] block">TARGET (+1.5x)</span>
+            <span id="tbTarget" class="text-xs sm:text-sm font-bold text-[#c5ff00]">--</span>
+          </div>
+          <div class="bg-[#0d0f14] border border-[#ff3b5c]/25 rounded-lg p-2">
+            <span class="text-[10px] text-[#ff3b5c] block">STOP (-1.0x)</span>
+            <span id="tbStop" class="text-xs sm:text-sm font-bold text-[#ff3b5c]">--</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. MAIN WORKSPACE: CHART (LEFT ~65%) + QUANT PILLARS (RIGHT ~35%) -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+
+      <!-- LEFT COLUMN: INTERACTIVE HTML5 CANVAS CHART (~65% = 8 cols) -->
+      <div class="lg:col-span-8 bg-[#111318] border border-[#222631] rounded-xl overflow-hidden flex flex-col">
+        <!-- Chart Header / OHLCV Hover HUD -->
+        <div class="px-4 py-2.5 border-b border-[#222631] flex flex-wrap items-center justify-between gap-2 bg-[#0d0f14]">
+          <div class="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-xs" id="chartHud">
+            <span id="hudSymbol" class="font-bold text-white">BTCUSDT 1m</span>
+            <span class="text-zinc-500">O: <span id="hudO" class="text-zinc-200">--</span></span>
+            <span class="text-zinc-500">H: <span id="hudH" class="text-zinc-200">--</span></span>
+            <span class="text-zinc-500">L: <span id="hudL" class="text-zinc-200">--</span></span>
+            <span class="text-zinc-500">C: <span id="hudC" class="text-zinc-200">--</span></span>
+            <span class="text-zinc-500">V: <span id="hudV" class="text-zinc-200">--</span></span>
+            <span class="text-[#38bdf8]">VWAP: <span id="hudVwap">--</span></span>
+          </div>
+          <div class="flex items-center gap-3 text-[10px] font-mono text-zinc-400">
+            <span class="flex items-center gap-1"><span class="w-2.5 h-0.5 bg-[#38bdf8] inline-block"></span> VWAP</span>
+            <span class="flex items-center gap-1"><span class="w-2.5 h-0.5 border-t border-dashed border-[#38bdf8]/70 inline-block"></span> ±2σ Bands</span>
+            <span class="flex items-center gap-1"><span class="w-2 h-2 border border-dashed border-[#c5ff00] inline-block"></span> Projected</span>
+          </div>
+        </div>
+
+        <!-- Canvas Container -->
+        <div id="chartContainer" class="relative w-full h-[460px] sm:h-[540px] lg:h-[600px] bg-[#09090b] cursor-crosshair">
+          <canvas id="marketCanvas" class="block w-full h-full"></canvas>
+          <!-- Sub-panel Label Overlay -->
+          <div class="absolute left-3 bottom-[23%] pointer-events-none text-[10px] font-mono text-zinc-500 bg-[#09090b]/80 px-1.5 py-0.5 rounded border border-[#222631]">
+            VOLUME &amp; <span class="text-[#c5ff00]">CVD</span> OVERLAY
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT COLUMN: 4 QUANTITATIVE PILLARS (~35% = 4 cols) -->
+      <div class="lg:col-span-4 space-y-3">
+
+        <!-- PILLAR 1: ORDER FLOW & MICROSTRUCTURE -->
+        <div class="bg-[#111318] border border-[#222631] rounded-xl p-3.5">
+          <div class="flex items-center justify-between mb-2.5">
+            <h2 class="text-xs font-mono font-bold uppercase tracking-wider text-zinc-300">1. Order Flow &amp; Microstructure</h2>
+            <span id="cvdDivBadge" class="px-2 py-0.5 rounded text-[10px] font-mono font-semibold bg-zinc-800 text-zinc-400 border border-zinc-700">
+              NO DIVERGENCE
+            </span>
+          </div>
+
+          <!-- OBI Visual Bar -->
+          <div class="mb-3">
+            <div class="flex justify-between text-[11px] font-mono mb-1">
+              <span class="text-zinc-400">Order Book Imbalance (Top-10)</span>
+              <span id="obiValue" class="font-bold text-white">0.00</span>
+            </div>
+            <div class="w-full h-2 bg-[#1b1f2a] rounded-full overflow-hidden flex border border-[#222631]">
+              <div id="obiBidBar" class="h-full bg-[#c5ff00] transition-all duration-200" style="width: 50%"></div>
+              <div id="obiAskBar" class="h-full bg-[#ff3b5c] transition-all duration-200" style="width: 50%"></div>
+            </div>
+          </div>
+
+          <!-- Mini L2 Depth Ladder (Top 4 Bids vs Top 4 Asks) -->
+          <div class="grid grid-cols-2 gap-2 text-[11px] font-mono mb-3">
+            <div class="bg-[#0d0f14] border border-[#222631] rounded-lg p-2">
+              <div class="flex justify-between text-[10px] text-zinc-500 pb-1 border-b border-[#222631] mb-1">
+                <span>BID</span><span>SIZE</span>
+              </div>
+              <div id="bidLadder" class="space-y-0.5 text-[#c5ff00]">
+                <div class="flex justify-between"><span>--</span><span>--</span></div>
+              </div>
+            </div>
+            <div class="bg-[#0d0f14] border border-[#222631] rounded-lg p-2">
+              <div class="flex justify-between text-[10px] text-zinc-500 pb-1 border-b border-[#222631] mb-1">
+                <span>ASK</span><span>SIZE</span>
+              </div>
+              <div id="askLadder" class="space-y-0.5 text-[#ff3b5c]">
+                <div class="flex justify-between"><span>--</span><span>--</span></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- CVD Readout -->
+          <div class="flex items-center justify-between text-xs font-mono pt-2 border-t border-[#222631]">
+            <span class="text-zinc-400">Session CVD (Agg. Flow)</span>
+            <span id="cvdReadout" class="font-bold text-white">0.00</span>
+          </div>
+        </div>
+
+        <!-- PILLAR 2: STATISTICAL & TIME-SERIES -->
+        <div class="bg-[#111318] border border-[#222631] rounded-xl p-3.5">
+          <h2 class="text-xs font-mono font-bold uppercase tracking-wider text-zinc-300 mb-2.5">2. Statistical &amp; Time-Series</h2>
+          <div class="grid grid-cols-3 gap-2 font-mono text-xs">
+            <div class="bg-[#0d0f14] border border-[#222631] rounded-lg p-2">
+              <span class="text-[10px] text-zinc-500 block">HURST (H)</span>
+              <span id="statHurst" class="text-sm font-bold text-white">--</span>
+              <span id="statHurstLabel" class="text-[10px] text-[#38bdf8] block mt-0.5">--</span>
+            </div>
+            <div class="bg-[#0d0f14] border border-[#222631] rounded-lg p-2">
+              <span class="text-[10px] text-zinc-500 block">EWMA VOL</span>
+              <span id="statEwma" class="text-sm font-bold text-amber-400">--%</span>
+              <span class="text-[10px] text-zinc-500 block mt-0.5">Per Bar σ</span>
+            </div>
+            <div class="bg-[#0d0f14] border border-[#222631] rounded-lg p-2">
+              <span class="text-[10px] text-zinc-500 block">VWAP Z-SCORE</span>
+              <span id="statVwapZ" class="text-sm font-bold text-white">--</span>
+              <span id="statVwapLabel" class="text-[10px] text-zinc-500 block mt-0.5">--</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- PILLAR 3: CANDLESTICK FEATURE ENGINEERING -->
+        <div class="bg-[#111318] border border-[#222631] rounded-xl p-3.5">
+          <h2 class="text-xs font-mono font-bold uppercase tracking-wider text-zinc-300 mb-2.5">3. Candlestick Feature Engineering</h2>
+          <div class="grid grid-cols-2 gap-2 font-mono text-xs">
+            <div class="flex justify-between bg-[#0d0f14] border border-[#222631] rounded-lg px-2.5 py-1.5">
+              <span class="text-zinc-400">Body/Range</span>
+              <span id="featBodyRatio" class="font-bold text-white">--%</span>
+            </div>
+            <div class="flex justify-between bg-[#0d0f14] border border-[#222631] rounded-lg px-2.5 py-1.5">
+              <span class="text-zinc-400">RVOL (20b)</span>
+              <span id="featRvol" class="font-bold text-amber-400">--x</span>
+            </div>
+            <div class="flex justify-between bg-[#0d0f14] border border-[#222631] rounded-lg px-2.5 py-1.5">
+              <span class="text-zinc-400">Upper Wick</span>
+              <span id="featUpperWick" class="font-bold text-[#ff3b5c]">--%</span>
+            </div>
+            <div class="flex justify-between bg-[#0d0f14] border border-[#222631] rounded-lg px-2.5 py-1.5">
+              <span class="text-zinc-400">Lower Wick</span>
+              <span id="featLowerWick" class="font-bold text-[#c5ff00]">--%</span>
+            </div>
+            <div class="flex justify-between bg-[#0d0f14] border border-[#222631] rounded-lg px-2.5 py-1.5">
+              <span class="text-zinc-400">ATR (14)</span>
+              <span id="featAtr" class="font-bold text-white">--</span>
+            </div>
+            <div class="flex justify-between bg-[#0d0f14] border border-[#222631] rounded-lg px-2.5 py-1.5">
+              <span class="text-zinc-400">ATR Return</span>
+              <span id="featAtrRet" class="font-bold text-white">--</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- PILLAR 4: ML ENSEMBLE MODEL BREAKDOWN -->
+        <div class="bg-[#111318] border border-[#222631] rounded-xl p-3.5">
+          <div class="flex items-center justify-between mb-2.5">
+            <h2 class="text-xs font-mono font-bold uppercase tracking-wider text-zinc-300">4. ML Ensemble Attribution</h2>
+            <span class="text-[10px] font-mono text-zinc-500">LogReg + OrderFlow</span>
+          </div>
+          <div id="mlContributions" class="space-y-2 font-mono text-[11px]">
+            <!-- Dynamically populated feature contribution bars -->
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- 3. BOTTOM LIVE PREDICTION TRACKER TABLE -->
+    <section class="bg-[#111318] border border-[#222631] rounded-xl overflow-hidden">
+      <div class="px-4 py-2.5 border-b border-[#222631] flex items-center justify-between bg-[#0d0f14]">
+        <div class="flex items-center gap-2">
+          <h2 class="text-xs font-mono font-bold uppercase tracking-wider text-zinc-200">Live Prediction Tracker</h2>
+          <span class="text-[10px] font-mono text-zinc-500">(Auto-logs pre-close forecast vs actual bar)</span>
+        </div>
+        <div class="text-xs font-mono text-zinc-400">
+          Hit Rate: <strong id="trackerHitRate" class="text-[#c5ff00]">--%</strong>
+        </div>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse font-mono text-xs">
+          <thead>
+            <tr class="border-b border-[#222631] text-[10px] uppercase text-zinc-500 bg-[#0b0d12]">
+              <th class="py-2 px-4">Bar Time</th>
+              <th class="py-2 px-4">Asset / TF</th>
+              <th class="py-2 px-4">Predicted</th>
+              <th class="py-2 px-4">Confidence</th>
+              <th class="py-2 px-4">Actual Candle</th>
+              <th class="py-2 px-4 text-right">Result</th>
+            </tr>
+          </thead>
+          <tbody id="trackerBody" class="divide-y divide-[#222631]/60">
+            <tr>
+              <td colspan="6" class="py-4 text-center text-zinc-500">Awaiting closed candle evaluations...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== FOOTER ==================== -->
+  <footer class="border-t border-[#222631] py-3 px-4 mt-4 text-center text-[11px] font-mono text-zinc-500">
+    QuantPulse is an open quantitative research &amp; educational visualization terminal. All probabilities, order flow metrics, and ML forecasts are experimental and do not constitute financial advice.
+  </footer>
+
+  <!-- ==================== APPLICATION JAVASCRIPT ==================== -->
+  <script>
+    /**
+     * QuantPulse - Real-Time Intraday Quantitative Candle Prediction Engine
+     * Single-file modular architecture:
+     * 1. State Management
+     * 2. Quantitative Math & Feature Engineering (VWAP, Hurst, EWMA, ATR, RSI, OBI, CVD)
+     * 3. In-Browser Online Logistic Regression Classifier (Gradient Descent + Walk-Forward Eval)
+     * 4. Binance REST + WebSocket Feed + Seamless Synthetic Market Engine Fallback
+     * 5. Interactive HTML5 Canvas Renderer (Candlesticks, VWAP +/-2σ, Projected Bar, Volume/CVD)
+     * 6. UI Updaters & Live Prediction Tracker
+     */
+
+    // =========================================================================
+    // 1. GLOBAL STATE
+    // =========================================================================
+    const state = {
+      symbol: 'BTCUSDT',
+      interval: '1m',
+      mode: 'CONNECTING', // 'LIVE_WS' | 'REST' | 'SIMULATED'
+      candles: [],        // Array of { time, open, high, low, close, volume, delta }
+      orderBook: { bids: [], asks: [] }, // Top 20 levels: [price, qty]
+      sessionCvd: 0,
+      ws: null,
+      simTimer: null,
+      countdownTimer: null,
+      mlModel: {
+        weights: [0, 0, 0, 0, 0, 0],
+        bias: 0,
+        means: [0, 0, 0, 0, 0, 0],
+        stds: [1, 1, 1, 1, 1, 1],
+        wfAccuracy: 50,
+      },
+      latestAnalysis: null,
+      pendingPrediction: null, // Captured before bar close to grade next bar
+      trackerLog: [],          // Array of { time, symbol, tf, predDir, conf, actualDir, hit }
+      hoverIndex: -1,
+      mouseX: -1,
+      mouseY: -1,
+    };
+
+    const INTERVAL_MS = {
+      '1m': 60 * 1000,
+      '5m': 5 * 60 * 1000,
+      '15m': 15 * 60 * 1000,
+    };
+
+    // =========================================================================
+    // 2. QUANTITATIVE MATH & FEATURE ENGINEERING
+    // =========================================================================
+
+    /**
+     * Computes intraday VWAP and rolling +/- 2 standard deviation bands
+     */
+    function computeVWAPBands(candles) {
+      let cumPV = 0;
+      let cumV = 0;
+      let cumPV2 = 0;
+      const vwap = [];
+      const upper2 = [];
+      const lower2 = [];
+      const zScores = [];
+
+      for (let i = 0; i < candles.length; i++) {
+        const c = candles[i];
+        const tp = (c.high + c.low + c.close) / 3;
+        const vol = Math.max(c.volume, 1e-8);
+        cumPV += tp * vol;
+        cumV += vol;
+        cumPV2 += tp * tp * vol;
+
+        const v = cumPV / cumV;
+        const variance = Math.max(0, cumPV2 / cumV - v * v);
+        const std = Math.sqrt(variance);
+
+        vwap.push(v);
+        upper2.push(v + 2 * std);
+        lower2.push(v - 2 * std);
+        zScores.push(std > 1e-8 ? (c.close - v) / std : 0);
+      }
+      return { vwap, upper2, lower2, zScores };
+    }
+
+    /**
+     * Computes Average True Range (ATR) over period (default 14)
+     */
+    function computeATR(candles, period = 14) {
+      const trs = [];
+      for (let i = 0; i < candles.length; i++) {
+        if (i === 0) {
+          trs.push(candles[i].high - candles[i].low);
+        } else {
+          const prevC = candles[i - 1].close;
+          const tr = Math.max(
+            candles[i].high - candles[i].low,
+            Math.abs(candles[i].high - prevC),
+            Math.abs(candles[i].low - prevC)
+          );
+          trs.push(tr);
+        }
+      }
+      const atr = [];
+      let sum = 0;
+      for (let i = 0; i < trs.length; i++) {
+        if (i < period) {
+          sum += trs[i];
+          atr.push(sum / (i + 1));
+        } else {
+          atr.push((atr[i - 1] * (period - 1) + trs[i]) / period);
+        }
+      }
+      return atr;
+    }
+
+    /**
+     * Computes RSI(14)
+     */
+    function computeRSI(candles, period = 14) {
+      const rsi = new Array(candles.length).fill(50);
+      if (candles.length <= period) return rsi;
+
+      let gain = 0, loss = 0;
+      for (let i = 1; i <= period; i++) {
+        const diff = candles[i].close - candles[i - 1].close;
+        if (diff >= 0) gain += diff;
+        else loss -= diff;
+      }
+      let avgGain = gain / period;
+      let avgLoss = loss / period;
+      rsi[period] = avgLoss === 0 ? 100 : 100 - 100 / (1 + avgGain / avgLoss);
+
+      for (let i = period + 1; i < candles.length; i++) {
+        const diff = candles[i].close - candles[i - 1].close;
+        const g = diff > 0 ? diff : 0;
+        const l = diff < 0 ? -diff : 0;
+        avgGain = (avgGain * (period - 1) + g) / period;
+        avgLoss = (avgLoss * (period - 1) + l) / period;
+        rsi[i] = avgLoss === 0 ? 100 : 100 - 100 / (1 + avgGain / avgLoss);
+      }
+      return rsi;
+    }
+
+    /**
+     * Computes EWMA Volatility (RiskMetrics lambda = 0.94) on log returns
+     * Returns per-bar 1-sigma volatility (decimal, e.g. 0.0018 = 0.18%)
+     */
+    function computeEWMAVolatility(candles, lambda = 0.94) {
+      if (candles.length < 5) return 0.0015;
+      const rets = [];
+      for (let i = 1; i < candles.length; i++) {
+        rets.push(Math.log(candles[i].close / Math.max(candles[i - 1].close, 1e-8)));
+      }
+      let variance = rets[0] * rets[0];
+      for (let i = 1; i < rets.length; i++) {
+        variance = lambda * variance + (1 - lambda) * (rets[i] * rets[i]);
+      }
+      return Math.sqrt(Math.max(variance, 1e-10));
+    }
+
+    /**
+     * Computes Hurst Exponent (H) via Rescaled Range (R/S) analysis on log returns
+     * H > 0.55 => Trending, H < 0.45 => Mean-Reverting, ~0.50 => Random Walk
+     */
+    function computeHurstExponent(candles) {
+      const n = Math.min(candles.length - 1, 64);
+      if (n < 16) return 0.5;
+      const rets = [];
+      for (let i = candles.length - n; i < candles.length; i++) {
+        rets.push(Math.log(candles[i].close / Math.max(candles[i - 1].close, 1e-8)));
+      }
+
+      const chunks = [8, 16, 32, n].filter((v, idx, arr) => v <= n && arr.indexOf(v) === idx);
+      const logN = [];
+      const logRS = [];
+
+      for (const size of chunks) {
+        const numSub = Math.floor(rets.length / size);
+        let rsSum = 0;
+        let validSubs = 0;
+        for (let s = 0; s < numSub; s++) {
+          const slice = rets.slice(s * size, (s + 1) * size);
+          const mean = slice.reduce((a, b) => a + b, 0) / size;
+          let cumDev = 0;
+          let minDev = 0, maxDev = 0;
+          let sumSq = 0;
+          for (const r of slice) {
+            const d = r - mean;
+            cumDev += d;
+            if (cumDev < minDev) minDev = cumDev;
+            if (cumDev > maxDev) maxDev = cumDev;
+            sumSq += d * d;
+          }
+          const R = maxDev - minDev;
+          const S = Math.sqrt(sumSq / size);
+          if (S > 1e-10) {
+            rsSum += R / S;
+            validSubs++;
+          }
+        }
+        if (validSubs > 0) {
+          logN.push(Math.log(size));
+          logRS.push(Math.log(rsSum / validSubs));
+        }
+      }
+
+      if (logN.length < 2) return 0.5;
+      // Simple OLS slope of log(R/S) vs log(n)
+      const meanX = logN.reduce((a, b) => a + b, 0) / logN.length;
+      const meanY = logRS.reduce((a, b) => a + b, 0) / logRS.length;
+      let num = 0, den = 0;
+      for (let i = 0; i < logN.length; i++) {
+        num += (logN[i] - meanX) * (logRS[i] - meanY);
+        den += (logN[i] - meanX) * (logN[i] - meanX);
+      }
+      const H = den > 0 ? num / den : 0.5;
+      return Math.max(0.15, Math.min(0.85, H));
+    }
+
+    /**
+     * Computes Order Book Imbalance (OBI) weighted by proximity to mid-price
+     */
+    function computeOBI(orderBook) {
+      const bids = orderBook.bids.slice(0, 10);
+      const asks = orderBook.asks.slice(0, 10);
+      if (!bids.length || !asks.length) return 0;
+
+      let weightedBid = 0;
+      let weightedAsk = 0;
+      for (let i = 0; i < bids.length; i++) {
+        const weight = 1 / (i + 1); // Higher weight closer to best bid
+        weightedBid += bids[i][1] * weight;
+      }
+      for (let i = 0; i < asks.length; i++) {
+        const weight = 1 / (i + 1);
+        weightedAsk += asks[i][1] * weight;
+      }
+      const total = weightedBid + weightedAsk;
+      return total > 0 ? (weightedBid - weightedAsk) / total : 0;
+    }
+
+    /**
+     * Extracts 6 standardized quantitative features for bar index i
+     * Features:
+     * 0: Signed Body-to-Range Ratio
+     * 1: Net Wick Rejection (Lower Wick - Upper Wick) / Range
+     * 2: RVOL (Volume / 20-bar avg volume) - 1
+     * 3: VWAP Z-Score
+     * 4: RSI(14) centered (-0.5 to +0.5)
+     * 5: 3-Bar Momentum (ATR-normalized)
+     */
+    function extractFeatureVector(candles, i, vwapData, atrArr, rsiArr) {
+      const c = candles[i];
+      const range = Math.max(c.high - c.low, 1e-8);
+      const body = c.close - c.open;
+      const signedBodyRatio = body / range;
+
+      const upperWick = c.high - Math.max(c.open, c.close);
+      const lowerWick = Math.min(c.open, c.close) - c.low;
+      const netWickRejection = (lowerWick - upperWick) / range;
+
+      // 20-bar average volume
+      const start = Math.max(0, i - 20);
+      let volSum = 0;
+      for (let j = start; j < i; j++) volSum += candles[j].volume;
+      const avgVol = i > start ? volSum / (i - start) : c.volume;
+      const rvol = avgVol > 0 ? c.volume / avgVol : 1;
+
+      const vwapZ = vwapData.zScores[i] || 0;
+      const rsiCentered = ((rsiArr[i] || 50) - 50) / 50;
+
+      const atr = Math.max(atrArr[i] || range, 1e-8);
+      const prev3 = candles[Math.max(0, i - 3)].close;
+      const momAtr = (c.close - prev3) / atr;
+
+      return [signedBodyRatio, netWickRejection, rvol - 1, vwapZ, rsiCentered, momAtr];
+    }
+
+    // =========================================================================
+    // 3. IN-BROWSER ONLINE LOGISTIC REGRESSION & WALK-FORWARD VALIDATION
+    // =========================================================================
+    function sigmoid(z) {
+      return 1 / (1 + Math.exp(-Math.max(-15, Math.min(15, z))));
+    }
+
+    function trainOnlineML(candles, vwapData, atrArr, rsiArr) {
+      const n = candles.length;
+      if (n < 40) return;
+
+      const X = [];
+      const y = [];
+      // Build supervised dataset: features at bar i -> direction of bar i+1
+      for (let i = 20; i < n - 1; i++) {
+        X.push(extractFeatureVector(candles, i, vwapData, atrArr, rsiArr));
+        y.push(candles[i + 1].close >= candles[i + 1].open ? 1 : 0);
+      }
+
+      const numFeatures = X[0].length;
+      const splitIdx = Math.max(10, X.length - 30); // Last 30 bars for walk-forward accuracy
+
+      // Compute feature standardization on training split
+      const means = new Array(numFeatures).fill(0);
+      const stds = new Array(numFeatures).fill(1);
+      for (let f = 0; f < numFeatures; f++) {
+        let sum = 0;
+        for (let i = 0; i < splitIdx; i++) sum += X[i][f];
+        means[f] = sum / splitIdx;
+        let sq = 0;
+        for (let i = 0; i < splitIdx; i++) sq += (X[i][f] - means[f]) ** 2;
+        stds[f] = Math.sqrt(sq / splitIdx) || 1;
+      }
+
+      const normX = X.map(row => row.map((v, f) => (v - means[f]) / stds[f]));
+
+      // Gradient descent with L2 regularization
+      let weights = new Array(numFeatures).fill(0);
+      let bias = 0;
+      const lr = 0.08;
+      const l2 = 0.02;
+      const epochs = 150;
+
+      for (let ep = 0; ep < epochs; ep++) {
+        const gradW = new Array(numFeatures).fill(0);
+        let gradB = 0;
+        for (let i = 0; i < splitIdx; i++) {
+          let z = bias;
+          for (let f = 0; f < numFeatures; f++) z += weights[f] * normX[i][f];
+          const pred = sigmoid(z);
+          const err = pred - y[i];
+          gradB += err;
+          for (let f = 0; f < numFeatures; f++) gradW[f] += err * normX[i][f];
+        }
+        bias -= (lr / splitIdx) * gradB;
+        for (let f = 0; f < numFeatures; f++) {
+          weights[f] -= lr * (gradW[f] / splitIdx + l2 * weights[f]);
+        }
+      }
+
+      // Evaluate Walk-Forward Accuracy on last 30 bars
+      let hits = 0;
+      const evalCount = X.length - splitIdx;
+      const recentLogs = [];
+
+      for (let i = splitIdx; i < X.length; i++) {
+        let z = bias;
+        for (let f = 0; f < numFeatures; f++) z += weights[f] * normX[i][f];
+        const p = sigmoid(z);
+        const predDir = p >= 0.5 ? 1 : 0;
+        const hit = predDir === y[i];
+        if (hit) hits++;
+
+        // Store last 5 historical walk-forward predictions to seed the tracker table on load
+        if (i >= X.length - 5) {
+          const barIdx = 20 + i + 1;
+          recentLogs.push({
+            time: candles[barIdx].time,
+            symbol: state.symbol === 'SIMULATED_EQ' ? 'SIM-EQ' : state.symbol,
+            tf: state.interval,
+            predDir: predDir === 1 ? 'GREEN' : 'RED',
+            conf: Math.round(Math.max(p, 1 - p) * 100),
+            actualDir: y[i] === 1 ? 'GREEN' : 'RED',
+            hit,
+          });
+        }
+      }
+
+      state.mlModel = {
+        weights,
+        bias,
+        means,
+        stds,
+        wfAccuracy: evalCount > 0 ? (hits / evalCount) * 100 : 50,
+      };
+
+      if (state.trackerLog.length === 0) {
+        state.trackerLog = recentLogs.reverse();
+      }
+    }
+
+    /**
+     * Runs the full quantitative pipeline on current state and produces live prediction
+     */
+    function runQuantitativeEngine() {
+      const candles = state.candles;
+      if (candles.length < 25) return null;
+
+      const vwapData = computeVWAPBands(candles);
+      const atrArr = computeATR(candles, 14);
+      const rsiArr = computeRSI(candles, 14);
+      const ewmaVol = computeEWMAVolatility(candles, 0.94);
+      const hurst = computeHurstExponent(candles);
+      const obi = computeOBI(state.orderBook);
+
+      const lastIdx = candles.length - 1;
+      const last = candles[lastIdx];
+      const atr = atrArr[lastIdx];
+      const vwapZ = vwapData.zScores[lastIdx];
+
+      // Build CVD series for chart & divergence check
+      const cvdSeries = [];
+      let runningCvd = 0;
+      for (let i = 0; i < candles.length; i++) {
+        runningCvd += candles[i].delta || 0;
+        cvdSeries.push(runningCvd);
+      }
+      state.sessionCvd = runningCvd;
+
+      // Automated CVD Divergence Check over last 10 bars
+      let cvdDivergence = 'NONE';
+      if (candles.length >= 12) {
+        const pNow = last.close;
+        const pPrev = candles[lastIdx - 8].close;
+        const cNow = cvdSeries[lastIdx];
+        const cPrev = cvdSeries[lastIdx - 8];
+        if (pNow < pPrev && cNow > cPrev) cvdDivergence = 'BULLISH DIV';
+        else if (pNow > pPrev && cNow < cPrev) cvdDivergence = 'BEARISH DIV';
+      }
+
+      // Candlestick Geometry
+      const range = Math.max(last.high - last.low, 1e-8);
+      const bodyRatio = Math.abs(last.close - last.open) / range;
+      const upperWickPct = (last.high - Math.max(last.open, last.close)) / range;
+      const lowerWickPct = (Math.min(last.open, last.close) - last.low) / range;
+      const avgVol20 = candles.slice(Math.max(0, lastIdx - 20), lastIdx).reduce((s, c) => s + c.volume, 0) / 20 || last.volume;
+      const rvol = avgVol20 > 0 ? last.volume / avgVol20 : 1;
+      const atrNormRet = atr > 0 ? (last.close - last.open) / atr : 0;
+
+      // ML Inference
+      const rawFeat = extractFeatureVector(candles, lastIdx, vwapData, atrArr, rsiArr);
+      const { weights, bias, means, stds } = state.mlModel;
+      let mlLogit = bias;
+      const featureNames = [
+        'Candle Body Conviction',
+        'Wick Rejection Pressure',
+        'Relative Volume (RVOL)',
+        'VWAP Z-Score Regime',
+        'RSI(14) Momentum',
+        '3-Bar ATR Trend',
+      ];
+      const contributions = [];
+
+      for (let f = 0; f < rawFeat.length; f++) {
+        const normVal = (rawFeat[f] - means[f]) / stds[f];
+        const contrib = weights[f] * normVal;
+        mlLogit += contrib;
+        contributions.push({
+          name: featureNames[f],
+          score: Math.max(-100, Math.min(100, contrib * 45)),
+        });
+      }
+
+      // Order Flow Alpha (OBI + CVD Divergence)
+      let ofAlpha = obi * 0.95;
+      if (cvdDivergence === 'BULLISH DIV') ofAlpha += 0.35;
+      if (cvdDivergence === 'BEARISH DIV') ofAlpha -= 0.35;
+      contributions.push({
+        name: 'Live Order Book (OBI)',
+        score: Math.max(-100, Math.min(100, obi * 100)),
+      });
+
+      // Hurst-aware Regime Adjustment
+      let regimeAdj = 0;
+      if (hurst < 0.46) {
+        // Mean-reverting regime: fade extreme VWAP Z-scores
+        regimeAdj = -vwapZ * 0.25;
+      } else if (hurst > 0.54) {
+        // Trending regime: follow momentum
+        regimeAdj = Math.sign(atrNormRet) * 0.2;
+      }
+
+      const combinedLogit = mlLogit * 0.65 + ofAlpha * 0.75 + regimeAdj;
+      const probGreen = sigmoid(combinedLogit);
+      const probRed = 1 - probGreen;
+
+      // Market Regime Classification
+      const avgVolPct = atr / Math.max(last.close, 1e-8);
+      let regime = 'LOW-VOL CHOP';
+      let volRegime = 'NORMAL';
+      if (ewmaVol > avgVolPct * 1.15) {
+        regime = 'HIGH-VOL EXPANSION';
+        volRegime = 'ELEVATED';
+      } else if (hurst > 0.54) {
+        regime = 'TRENDING';
+        volRegime = 'ACTIVE';
+      } else if (hurst < 0.46) {
+        regime = 'MEAN-REVERTING';
+        volRegime = 'CONTAINED';
+      }
+
+      const expectedRangeDollar = last.close * ewmaVol * 1.65; // ~1.65x sigma expected high-low range
+      const expectedRangePct = (expectedRangeDollar / last.close) * 100;
+
+      // Triple-Barrier Levels based on predicted direction
+      const isBull = probGreen >= 0.5;
+      const targetPrice = isBull ? last.close + 1.5 * atr : last.close - 1.5 * atr;
+      const stopPrice = isBull ? last.close - 1.0 * atr : last.close + 1.0 * atr;
+
+      state.latestAnalysis = {
+        vwapData,
+        cvdSeries,
+        atr,
+        ewmaVol,
+        hurst,
+        obi,
+        vwapZ,
+        cvdDivergence,
+        bodyRatio,
+        upperWickPct,
+        lowerWickPct,
+        rvol,
+        atrNormRet,
+        probGreen,
+        probRed,
+        regime,
+        volRegime,
+        expectedRangeDollar,
+        expectedRangePct,
+        targetPrice,
+        stopPrice,
+        contributions,
+      };
+
+      // Capture pending prediction for live tracker
+      state.pendingPrediction = {
+        barTime: last.time,
+        predDir: probGreen >= 0.5 ? 'GREEN' : 'RED',
+        conf: Math.round(Math.max(probGreen, probRed) * 100),
+      };
+
+      return state.latestAnalysis;
+    }
+
+    // =========================================================================
+    // 4. REAL-TIME BINANCE API + SEAMLESS SYNTHETIC FALLBACK
+    // =========================================================================
+
+    function setConnectionStatus(mode, text) {
+      state.mode = mode;
+      const dot = document.getElementById('statusDot');
+      const label = document.getElementById('statusText');
+      label.textContent = text;
+
+      dot.className = 'w-2 h-2 rounded-full pulse-dot';
+      if (mode === 'LIVE_WS') {
+        dot.classList.add('bg-[#c5ff00]');
+        label.className = 'text-[#c5ff00] font-semibold';
+      } else if (mode === 'SIMULATED') {
+        dot.classList.add('bg-[#38bdf8]');
+        label.className = 'text-[#38bdf8] font-semibold';
+      } else {
+        dot.classList.add('bg-amber-400');
+        label.className = 'text-amber-400 font-semibold';
+      }
+    }
+
+    function cleanupConnections() {
+      if (state.ws) {
+        try { state.ws.close(); } catch (e) {}
+        state.ws = null;
+      }
+      if (state.simTimer) {
+        clearInterval(state.simTimer);
+        state.simTimer = null;
+      }
+    }
+
+    async function loadMarketData() {
+      cleanupConnections();
+      state.trackerLog = [];
+      state.pendingPrediction = null;
+      setConnectionStatus('CONNECTING', 'CONNECTING...');
+
+      if (state.symbol === 'SIMULATED_EQ') {
+        startSimulatedEngine();
+        return;
+      }
+
+      try {
+        const klineUrl = `https://api.binance.com/api/v3/klines?symbol=${state.symbol}&interval=${state.interval}&limit=120`;
+        const depthUrl = `https://api.binance.com/api/v3/depth?symbol=${state.symbol}&limit=20`;
+
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 5000);
+
+        const [kRes, dRes] = await Promise.all([
+          fetch(klineUrl, { signal: controller.signal }),
+          fetch(depthUrl, { signal: controller.signal }),
+        ]);
+        clearTimeout(timeoutId);
+
+        if (!kRes.ok || !dRes.ok) throw new Error('Binance REST error');
+
+        const kData = await kRes.json();
+        const dData = await dRes.json();
+
+        // Parse historical klines (k[9] is taker buy base asset volume)
+        state.candles = kData.map(k => {
+          const vol = parseFloat(k[5]);
+          const takerBuyVol = parseFloat(k[9]);
+          const delta = 2 * takerBuyVol - vol; // Buy vol - Sell vol
+          return {
+            time: k[0],
+            open: parseFloat(k[1]),
+            high: parseFloat(k[2]),
+            low: parseFloat(k[3]),
+            close: parseFloat(k[4]),
+            volume: vol,
+            delta,
+          };
+        });
+
+        state.orderBook = {
+          bids: dData.bids.map(b => [parseFloat(b[0]), parseFloat(b[1])]),
+          asks: dData.asks.map(a => [parseFloat(a[0]), parseFloat(a[1])]),
+        };
+
+        // Initial ML training & render
+        const vwapData = computeVWAPBands(state.candles);
+        const atrArr = computeATR(state.candles, 14);
+        const rsiArr = computeRSI(state.candles, 14);
+        trainOnlineML(state.candles, vwapData, atrArr, rsiArr);
+        runQuantitativeEngine();
+        updateAllUI();
+
+        // Open Live Combined WebSocket
+        connectBinanceWS();
+      } catch (err) {
+        console.warn('Live Binance API unavailable, switching to Simulated Engine:', err);
+        startSimulatedEngine();
+      }
+    }
+
+    function connectBinanceWS() {
+      const s = state.symbol.toLowerCase();
+      const wsUrl = `wss://stream.binance.com:9443/stream?streams=${s}@kline_${state.interval}/${s}@depth20@100ms/${s}@aggTrade`;
+
+      try {
+        const ws = new WebSocket(wsUrl);
+        state.ws = ws;
+
+        ws.onopen = () => {
+          setConnectionStatus('LIVE_WS', 'LIVE WS');
+        };
+
+        ws.onmessage = (event) => {
+          const msg = JSON.parse(event.data);
+          if (!msg || !msg.data) return;
+          const stream = msg.stream;
+          const data = msg.data;
+
+          if (stream.includes('@kline_')) {
+            const k = data.k;
+            const barTime = k.t;
+            const vol = parseFloat(k.v);
+            const takerBuy = parseFloat(k.V);
+            const newBar = {
+              time: barTime,
+              open: parseFloat(k.o),
+              high: parseFloat(k.h),
+              low: parseFloat(k.l),
+              close: parseFloat(k.c),
+              volume: vol,
+              delta: 2 * takerBuy - vol,
+            };
+
+            const last = state.candles[state.candles.length - 1];
+            if (last && last.time === barTime) {
+              state.candles[state.candles.length - 1] = newBar;
+            } else {
+              // Previous candle just closed -> grade prediction!
+              gradeClosedCandle(last);
+              state.candles.push(newBar);
+              if (state.candles.length > 140) state.candles.shift();
+              // Retrain ML on new closed bar
+              const vwapData = computeVWAPBands(state.candles);
+              const atrArr = computeATR(state.candles, 14);
+              const rsiArr = computeRSI(state.candles, 14);
+              trainOnlineML(state.candles, vwapData, atrArr, rsiArr);
+            }
+            runQuantitativeEngine();
+            updateAllUI();
+          } else if (stream.includes('@depth20')) {
+            state.orderBook = {
+              bids: data.bids.map(b => [parseFloat(b[0]), parseFloat(b[1])]),
+              asks: data.asks.map(a => [parseFloat(a[0]), parseFloat(a[1])]),
+            };
+            runQuantitativeEngine();
+            updateOrderFlowUI();
+            updateHeroUI();
+          } else if (stream.includes('@aggTrade')) {
+            const qty = parseFloat(data.q);
+            const isSellerMaker = data.m; // false => aggressive buyer
+            const tradeDelta = isSellerMaker ? -qty : qty;
+            if (state.candles.length > 0) {
+              state.candles[state.candles.length - 1].delta += tradeDelta * 0.25;
+            }
+          }
+        };
+
+        ws.onerror = () => {
+          if (state.mode !== 'SIMULATED') {
+            startSimulatedEngine();
+          }
+        };
+      } catch (e) {
+        startSimulatedEngine();
+      }
+    }
+
+    /**
+     * Realistic Synthetic Intraday Market Engine (Fallback or User-Selected)
+     */
+    function startSimulatedEngine() {
+      cleanupConnections();
+      setConnectionStatus('SIMULATED', 'SIMULATED FEED');
+
+      const stepMs = INTERVAL_MS[state.interval] || 60000;
+      const now = Date.now();
+      const alignedNow = Math.floor(now / stepMs) * stepMs;
+      let price = state.symbol === 'SIMULATED_EQ' ? 185.50 : 64250.00;
+      const baseVol = state.symbol === 'SIMULATED_EQ' ? 0.0014 : 0.0018;
+
+      state.candles = [];
+      let trend = 0;
+
+      // Generate 120 realistic historical intraday candles
+      for (let i = 119; i >= 0; i--) {
+        const t = alignedNow - i * stepMs;
+        trend = trend * 0.85 + (Math.random() - 0.5) * baseVol * 0.6;
+        const open = price;
+        const ret = trend + (Math.random() - 0.5) * baseVol * 2.2;
+        const close = open * (1 + ret);
+        const wickUp = Math.abs(Math.random() * baseVol * open);
+        const wickDn = Math.abs(Math.random() * baseVol * open);
+        const high = Math.max(open, close) + wickUp;
+        const low = Math.min(open, close) - wickDn;
+        const volume = (50 + Math.random() * 180) * (1 + Math.abs(ret) / baseVol);
+        const buyRatio = 0.5 + Math.max(-0.4, Math.min(0.4, ret / (baseVol * 2.5) + (Math.random() - 0.5) * 0.25));
+        const delta = volume * (2 * buyRatio - 1);
+
+        state.candles.push({ time: t, open, high, low, close, volume, delta });
+        price = close;
+      }
+
+      generateSyntheticOrderBook(price);
+
+      const vwapData = computeVWAPBands(state.candles);
+      const atrArr = computeATR(state.candles, 14);
+      const rsiArr = computeRSI(state.candles, 14);
+      trainOnlineML(state.candles, vwapData, atrArr, rsiArr);
+      runQuantitativeEngine();
+      updateAllUI();
+
+      // 1-second real-time tick generator
+      state.simTimer = setInterval(() => {
+        const curNow = Date.now();
+        const curBarTime = Math.floor(curNow / stepMs) * stepMs;
+        const last = state.candles[state.candles.length - 1];
+        const tickShock = (Math.random() - 0.495) * baseVol * 0.45 * last.close;
+        const newPrice = Math.max(1, last.close + tickShock);
+        const tickVol = 2 + Math.random() * 14;
+        const tickDelta = tickShock >= 0 ? tickVol * 0.65 : -tickVol * 0.65;
+
+        if (curBarTime > last.time) {
+          gradeClosedCandle(last);
+          state.candles.push({
+            time: curBarTime,
+            open: last.close,
+            high: Math.max(last.close, newPrice),
+            low: Math.min(last.close, newPrice),
+            close: newPrice,
+            volume: tickVol,
+            delta: tickDelta,
+          });
+          if (state.candles.length > 140) state.candles.shift();
+          const vData = computeVWAPBands(state.candles);
+          const aArr = computeATR(state.candles, 14);
+          const rArr = computeRSI(state.candles, 14);
+          trainOnlineML(state.candles, vData, aArr, rArr);
+        } else {
+          last.close = newPrice;
+          if (newPrice > last.high) last.high = newPrice;
+          if (newPrice < last.low) last.low = newPrice;
+          last.volume += tickVol;
+          last.delta += tickDelta;
+        }
+
+        generateSyntheticOrderBook(newPrice);
+        runQuantitativeEngine();
+        updateAllUI();
+      }, 1000);
+    }
+
+    function generateSyntheticOrderBook(mid) {
+      const spread = mid * 0.00015;
+      const bids = [];
+      const asks = [];
+      const bias = (Math.random() - 0.5) * 0.6;
+      for (let i = 0; i < 10; i++) {
+        bids.push([mid - spread * (i + 1), (5 + Math.random() * 25) * (1 + bias)]);
+        asks.push([mid + spread * (i + 1), (5 + Math.random() * 25) * (1 - bias)]);
+      }
+      state.orderBook = { bids, asks };
+    }
+
+    function gradeClosedCandle(closedBar) {
+      if (!closedBar || !state.pendingPrediction) return;
+      const actualDir = closedBar.close >= closedBar.open ? 'GREEN' : 'RED';
+      const hit = state.pendingPrediction.predDir === actualDir;
+      state.trackerLog.unshift({
+        time: closedBar.time,
+        symbol: state.symbol === 'SIMULATED_EQ' ? 'SIM-EQ' : state.symbol,
+        tf: state.interval,
+        predDir: state.pendingPrediction.predDir,
+        conf: state.pendingPrediction.conf,
+        actualDir,
+        hit,
+      });
+      if (state.trackerLog.length > 20) state.trackerLog.pop();
+    }
+
+    // =========================================================================
+    // 5. INTERACTIVE HTML5 CANVAS RENDERER
+    // =========================================================================
+    const canvas = document.getElementById('marketCanvas');
+    const ctx = canvas.getContext('2d');
+    const chartContainer = document.getElementById('chartContainer');
+
+    function resizeCanvas() {
+      const rect = chartContainer.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = rect.width * dpr;
+      canvas.height = rect.height * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      drawChart();
+    }
+
+    function formatPrice(val) {
+      if (val === undefined || isNaN(val)) return '--';
+      if (val >= 1000) return val.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      if (val >= 1) return val.toFixed(2);
+      return val.toFixed(4);
+    }
+
+    function formatTime(ts) {
+      const d = new Date(ts);
+      return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false });
+    }
+
+    function drawChart() {
+      const rect = chartContainer.getBoundingClientRect();
+      const W = rect.width;
+      const H = rect.height;
+      if (W <= 0 || H <= 0 || state.candles.length === 0 || !state.latestAnalysis) return;
+
+      ctx.clearRect(0, 0, W, H);
+      ctx.fillStyle = '#09090b';
+      ctx.fillRect(0, 0, W, H);
+
+      const padLeft = 10;
+      const padRight = 68;
+      const padTop = 18;
+      const padBottom = 24;
+
+      const priceH = (H - padTop - padBottom) * 0.74;
+      const volTop = padTop + priceH + 12;
+      const volH = H - padBottom - volTop;
+
+      const visibleCount = Math.min(state.candles.length, W < 600 ? 45 : 70);
+      const startIdx = state.candles.length - visibleCount;
+      const visible = state.candles.slice(startIdx);
+      const vwapSlice = state.latestAnalysis.vwapData.vwap.slice(startIdx);
+      const u2Slice = state.latestAnalysis.vwapData.upper2.slice(startIdx);
+      const l2Slice = state.latestAnalysis.vwapData.lower2.slice(startIdx);
+      const cvdSlice = state.latestAnalysis.cvdSeries.slice(startIdx);
+
+      // Compute price Y scale (including VWAP bands + projected candle)
+      let minP = Infinity, maxP = -Infinity;
+      for (let i = 0; i < visible.length; i++) {
+        minP = Math.min(minP, visible[i].low, l2Slice[i]);
+        maxP = Math.max(maxP, visible[i].high, u2Slice[i]);
+      }
+      const pMargin = (maxP - minP) * 0.08 || 1;
+      minP -= pMargin;
+      maxP += pMargin;
+
+      const plotW = W - padLeft - padRight;
+      // Reserve 2 slots on right for the Projected Next Candle
+      const slotW = plotW / (visible.length + 2.5);
+      const candleW = Math.max(2, slotW * 0.65);
+
+      const yPrice = (p) => padTop + ((maxP - p) / (maxP - minP)) * priceH;
+      const xBar = (i) => padLeft + (i + 0.5) * slotW;
+
+      // Grid lines (Horizontal Price)
+      ctx.strokeStyle = '#181b24';
+      ctx.lineWidth = 1;
+      ctx.font = '10px JetBrains Mono, monospace';
+      ctx.fillStyle = '#71717a';
+      ctx.textAlign = 'left';
+
+      for (let g = 0; g <= 5; g++) {
+        const y = padTop + (priceH / 5) * g;
+        const pVal = maxP - ((maxP - minP) / 5) * g;
+        ctx.beginPath();
+        ctx.moveTo(padLeft, y);
+        ctx.lineTo(W - padRight, y);
+        ctx.stroke();
+        ctx.fillText(formatPrice(pVal), W - padRight + 6, y + 3);
+      }
+
+      // Separator line between Price and Volume/CVD
+      ctx.strokeStyle = '#222631';
+      ctx.beginPath();
+      ctx.moveTo(0, volTop - 6);
+      ctx.lineTo(W, volTop - 6);
+      ctx.stroke();
+
+      // Draw VWAP +/- 2σ Shaded Area & Dashed Lines
+      ctx.beginPath();
+      for (let i = 0; i < visible.length; i++) {
+        const x = xBar(i);
+        const y = yPrice(u2Slice[i]);
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      for (let i = visible.length - 1; i >= 0; i--) {
+        ctx.lineTo(xBar(i), yPrice(l2Slice[i]));
+      }
+      ctx.closePath();
+      ctx.fillStyle = 'rgba(56, 189, 248, 0.04)';
+      ctx.fill();
+
+      // Upper & Lower 2σ Dashed Bands
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.45)';
+      ctx.setLineDash([4, 4]);
+      ctx.lineWidth = 1;
+      [u2Slice, l2Slice].forEach(band => {
+        ctx.beginPath();
+        for (let i = 0; i < visible.length; i++) {
+          const x = xBar(i), y = yPrice(band[i]);
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+      });
+      ctx.setLineDash([]);
+
+      // Intraday VWAP Line
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      for (let i = 0; i < visible.length; i++) {
+        const x = xBar(i), y = yPrice(vwapSlice[i]);
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+
+      // Draw Candlesticks
+      let maxVol = 0;
+      for (const c of visible) if (c.volume > maxVol) maxVol = c.volume;
+
+      for (let i = 0; i < visible.length; i++) {
+        const c = visible[i];
+        const x = xBar(i);
+        const isBull = c.close >= c.open;
+        const color = isBull ? '#c5ff00' : '#ff3b5c';
+
+        const yH = yPrice(c.high);
+        const yL = yPrice(c.low);
+        const yO = yPrice(c.open);
+        const yC = yPrice(c.close);
+
+        // Wick
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(x, yH);
+        ctx.lineTo(x, yL);
+        ctx.stroke();
+
+        // Body
+        const bodyTop = Math.min(yO, yC);
+        const bodyH = Math.max(1.5, Math.abs(yC - yO));
+        ctx.fillStyle = color;
+        ctx.fillRect(x - candleW / 2, bodyTop, candleW, bodyH);
+
+        // Volume Bar in Sub-panel
+        const vBarH = maxVol > 0 ? (c.volume / maxVol) * (volH - 6) : 0;
+        ctx.fillStyle = isBull ? 'rgba(197, 255, 0, 0.25)' : 'rgba(255, 59, 92, 0.25)';
+        ctx.fillRect(x - candleW / 2, volTop + volH - vBarH, candleW, vBarH);
+      }
+
+      // Draw Projected Next Candle (Ghost / Dashed Bar)
+      const lastC = visible[visible.length - 1];
+      const projX = xBar(visible.length + 0.5);
+      const isProjBull = state.latestAnalysis.probGreen >= 0.5;
+      const projColor = isProjBull ? '#c5ff00' : '#ff3b5c';
+      const expRange = state.latestAnalysis.expectedRangeDollar;
+      const projOpen = lastC.close;
+      const projClose = isProjBull ? projOpen + expRange * 0.55 : projOpen - expRange * 0.55;
+      const projHigh = Math.max(projOpen, projClose) + expRange * 0.25;
+      const projLow = Math.min(projOpen, projClose) - expRange * 0.25;
+
+      ctx.save();
+      ctx.strokeStyle = projColor;
+      ctx.setLineDash([3, 3]);
+      ctx.lineWidth = 1.3;
+      // Ghost wick
+      ctx.beginPath();
+      ctx.moveTo(projX, yPrice(projHigh));
+      ctx.lineTo(projX, yPrice(projLow));
+      ctx.stroke();
+      // Ghost body
+      const pTop = Math.min(yPrice(projOpen), yPrice(projClose));
+      const pH = Math.max(4, Math.abs(yPrice(projClose) - yPrice(projOpen)));
+      ctx.fillStyle = isProjBull ? 'rgba(197, 255, 0, 0.14)' : 'rgba(255, 59, 92, 0.14)';
+      ctx.fillRect(projX - candleW / 2, pTop, candleW, pH);
+      ctx.strokeRect(projX - candleW / 2, pTop, candleW, pH);
+      ctx.restore();
+
+      // Draw CVD Line Overlay in Sub-panel
+      let minCvd = Math.min(...cvdSlice);
+      let maxCvd = Math.max(...cvdSlice);
+      if (maxCvd === minCvd) { maxCvd += 1; minCvd -= 1; }
+      ctx.strokeStyle = '#c5ff00';
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      for (let i = 0; i < cvdSlice.length; i++) {
+        const x = xBar(i);
+        const y = volTop + 4 + ((maxCvd - cvdSlice[i]) / (maxCvd - minCvd)) * (volH - 10);
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+
+      // Time Labels on X-Axis
+      ctx.fillStyle = '#71717a';
+      ctx.textAlign = 'center';
+      const stepLabel = Math.max(1, Math.floor(visible.length / 6));
+      for (let i = 0; i < visible.length; i += stepLabel) {
+        ctx.fillText(formatTime(visible[i].time), xBar(i), H - 7);
+      }
+
+      // Interactive Crosshair
+      if (state.hoverIndex >= 0 && state.hoverIndex < visible.length) {
+        const c = visible[state.hoverIndex];
+        const cx = xBar(state.hoverIndex);
+        ctx.save();
+        ctx.strokeStyle = 'rgba(228, 228, 231, 0.35)';
+        ctx.setLineDash([3, 3]);
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(cx, padTop);
+        ctx.lineTo(cx, H - padBottom);
+        ctx.stroke();
+
+        if (state.mouseY >= padTop && state.mouseY <= padTop + priceH) {
+          ctx.beginPath();
+          ctx.moveTo(padLeft, state.mouseY);
+          ctx.lineTo(W - padRight, state.mouseY);
+          ctx.stroke();
+        }
+        ctx.restore();
+
+        updateChartHud(c, vwapSlice[state.hoverIndex]);
+      } else {
+        updateChartHud(lastC, vwapSlice[vwapSlice.length - 1]);
+      }
+    }
+
+    function updateChartHud(c, vwapVal) {
+      if (!c) return;
+      document.getElementById('hudSymbol').textContent = `${state.symbol === 'SIMULATED_EQ' ? 'SIM-EQ' : state.symbol} ${state.interval} (${formatTime(c.time)})`;
+      document.getElementById('hudO').textContent = formatPrice(c.open);
+      document.getElementById('hudH').textContent = formatPrice(c.high);
+      document.getElementById('hudL').textContent = formatPrice(c.low);
+      const hudC = document.getElementById('hudC');
+      hudC.textContent = formatPrice(c.close);
+      hudC.className = c.close >= c.open ? 'text-[#c5ff00] font-semibold' : 'text-[#ff3b5c] font-semibold';
+      document.getElementById('hudV').textContent = c.volume.toFixed(1);
+      document.getElementById('hudVwap').textContent = formatPrice(vwapVal);
+    }
+
+    // Canvas Mouse & Touch Crosshair Events
+    function handlePointerMove(clientX, clientY) {
+      const rect = chartContainer.getBoundingClientRect();
+      const x = clientX - rect.left;
+      const y = clientY - rect.top;
+      state.mouseX = x;
+      state.mouseY = y;
+
+      const visibleCount = Math.min(state.candles.length, rect.width < 600 ? 45 : 70);
+      const plotW = rect.width - 10 - 68;
+      const slotW = plotW / (visibleCount + 2.5);
+      const idx = Math.floor((x - 10) / slotW);
+      state.hoverIndex = (idx >= 0 && idx < visibleCount) ? idx : -1;
+      drawChart();
+    }
+
+    canvas.addEventListener('mousemove', (e) => handlePointerMove(e.clientX, e.clientY));
+    canvas.addEventListener('mouseleave', () => { state.hoverIndex = -1; drawChart(); });
+    canvas.addEventListener('touchmove', (e) => {
+      if (e.touches.length > 0) handlePointerMove(e.touches[0].clientX, e.touches[0].clientY);
+    }, { passive: true });
+    canvas.addEventListener('touchend', () => { state.hoverIndex = -1; drawChart(); });
+
+    // =========================================================================
+    // 6. UI UPDATERS
+    // =========================================================================
+
+    function updateAllUI() {
+      updateHeaderPrice();
+      updateHeroUI();
+      updateOrderFlowUI();
+      updateQuantPillarsUI();
+      updateTrackerUI();
+      drawChart();
+    }
+
+    function updateHeaderPrice() {
+      if (state.candles.length < 2) return;
+      const last = state.candles[state.candles.length - 1];
+      const first = state.candles[0];
+      const pct = ((last.close - first.open) / first.open) * 100;
+      document.getElementById('headerPrice').textContent = `$${formatPrice(last.close)}`;
+      const chgEl = document.getElementById('headerChange');
+      chgEl.textContent = `${pct >= 0 ? '+' : ''}${pct.toFixed(2)}% (Session)`;
+      chgEl.className = `font-mono text-[11px] ${pct >= 0 ? 'text-[#c5ff00]' : 'text-[#ff3b5c]'}`;
+    }
+
+    function updateHeroUI() {
+      const a = state.latestAnalysis;
+      if (!a) return;
+      const pG = (a.probGreen * 100).toFixed(1);
+      const pR = (a.probRed * 100).toFixed(1);
+
+      document.getElementById('probGreenText').textContent = `${pG}%`;
+      document.getElementById('probRedText').textContent = `${pR}%`;
+      document.getElementById('probGreenBar').style.width = `${pG}%`;
+      document.getElementById('probRedBar').style.width = `${pR}%`;
+
+      const badge = document.getElementById('signalBadge');
+      if (a.probGreen >= 0.62) {
+        badge.textContent = 'STRONG BULLISH';
+        badge.className = 'px-2.5 py-0.5 rounded text-[11px] font-mono font-bold bg-[#c5ff00]/15 text-[#c5ff00] border border-[#c5ff00]/40';
+      } else if (a.probGreen >= 0.54) {
+        badge.textContent = 'BULLISH BIAS';
+        badge.className = 'px-2.5 py-0.5 rounded text-[11px] font-mono font-bold bg-[#c5ff00]/10 text-[#c5ff00] border border-[#c5ff00]/25';
+      } else if (a.probRed >= 0.62) {
+        badge.textContent = 'STRONG BEARISH';
+        badge.className = 'px-2.5 py-0.5 rounded text-[11px] font-mono font-bold bg-[#ff3b5c]/15 text-[#ff3b5c] border border-[#ff3b5c]/40';
+      } else if (a.probRed >= 0.54) {
+        badge.textContent = 'BEARISH BIAS';
+        badge.className = 'px-2.5 py-0.5 rounded text-[11px] font-mono font-bold bg-[#ff3b5c]/10 text-[#ff3b5c] border border-[#ff3b5c]/25';
+      } else {
+        badge.textContent = 'NEUTRAL / NO EDGE';
+        badge.className = 'px-2.5 py-0.5 rounded text-[11px] font-mono font-bold bg-zinc-800 text-zinc-300 border border-zinc-700';
+      }
+
+      document.getElementById('expectedRangeDollar').textContent = `±$${formatPrice(a.expectedRangeDollar)}`;
+      document.getElementById('expectedRangePct').textContent = `(${a.expectedRangePct.toFixed(2)}%)`;
+      document.getElementById('regimeBadge').textContent = a.regime;
+      document.getElementById('heroHurst').textContent = a.hurst.toFixed(2);
+      document.getElementById('heroVolRegime').textContent = a.volRegime;
+
+      const lastClose = state.candles[state.candles.length - 1].close;
+      document.getElementById('tbCurrent').textContent = formatPrice(lastClose);
+      document.getElementById('tbTarget').textContent = formatPrice(a.targetPrice);
+      document.getElementById('tbStop').textContent = formatPrice(a.stopPrice);
+      document.getElementById('wfAccuracy').textContent = `${state.mlModel.wfAccuracy.toFixed(1)}%`;
+    }
+
+    function updateOrderFlowUI() {
+      const a = state.latestAnalysis;
+      if (!a) return;
+
+      const obiEl = document.getElementById('obiValue');
+      obiEl.textContent = `${a.obi >= 0 ? '+' : ''}${(a.obi * 100).toFixed(1)}%`;
+      obiEl.className = `font-bold ${a.obi >= 0 ? 'text-[#c5ff00]' : 'text-[#ff3b5c]'}`;
+
+      const bidPct = Math.max(5, Math.min(95, ((a.obi + 1) / 2) * 100));
+      document.getElementById('obiBidBar').style.width = `${bidPct}%`;
+      document.getElementById('obiAskBar').style.width = `${100 - bidPct}%`;
+
+      // Mini L2 Ladder
+      const bidHtml = state.orderBook.bids.slice(0, 4).map(b =>
+        `<div class="flex justify-between"><span>${formatPrice(b[0])}</span><span class="text-zinc-300">${b[1].toFixed(2)}</span></div>`
+      ).join('');
+      const askHtml = state.orderBook.asks.slice(0, 4).map(ak =>
+        `<div class="flex justify-between"><span>${formatPrice(ak[0])}</span><span class="text-zinc-300">${ak[1].toFixed(2)}</span></div>`
+      ).join('');
+      document.getElementById('bidLadder').innerHTML = bidHtml;
+      document.getElementById('askLadder').innerHTML = askHtml;
+
+      // CVD & Divergence
+      const cvdEl = document.getElementById('cvdReadout');
+      cvdEl.textContent = `${state.sessionCvd >= 0 ? '+' : ''}${state.sessionCvd.toFixed(1)}`;
+      cvdEl.className = `font-bold ${state.sessionCvd >= 0 ? 'text-[#c5ff00]' : 'text-[#ff3b5c]'}`;
+
+      const divBadge = document.getElementById('cvdDivBadge');
+      if (a.cvdDivergence === 'BULLISH DIV') {
+        divBadge.textContent = 'BULLISH CVD DIV';
+        divBadge.className = 'px-2 py-0.5 rounded text-[10px] font-mono font-semibold bg-[#c5ff00]/15 text-[#c5ff00] border border-[#c5ff00]/30';
+      } else if (a.cvdDivergence === 'BEARISH DIV') {
+        divBadge.textContent = 'BEARISH CVD DIV';
+        divBadge.className = 'px-2 py-0.5 rounded text-[10px] font-mono font-semibold bg-[#ff3b5c]/15 text-[#ff3b5c] border border-[#ff3b5c]/30';
+      } else {
+        divBadge.textContent = 'NO DIVERGENCE';
+        divBadge.className = 'px-2 py-0.5 rounded text-[10px] font-mono font-semibold bg-zinc-800 text-zinc-400 border border-zinc-700';
+      }
+    }
+
+    function updateQuantPillarsUI() {
+      const a = state.latestAnalysis;
+      if (!a) return;
+
+      // Pillar 2: Statistical
+      document.getElementById('statHurst').textContent = a.hurst.toFixed(2);
+      document.getElementById('statHurstLabel').textContent = a.hurst > 0.54 ? 'Trending' : (a.hurst < 0.46 ? 'Mean-Rev' : 'Random');
+      document.getElementById('statEwma').textContent = `${(a.ewmaVol * 100).toFixed(2)}%`;
+      const zEl = document.getElementById('statVwapZ');
+      zEl.textContent = `${a.vwapZ >= 0 ? '+' : ''}${a.vwapZ.toFixed(2)}σ`;
+      zEl.className = `text-sm font-bold ${Math.abs(a.vwapZ) > 1.8 ? 'text-amber-400' : 'text-white'}`;
+      document.getElementById('statVwapLabel').textContent = a.vwapZ > 1.8 ? 'Overextended' : (a.vwapZ < -1.8 ? 'Oversold' : 'Fair Value');
+
+      // Pillar 3: Candlestick Features
+      document.getElementById('featBodyRatio').textContent = `${(a.bodyRatio * 100).toFixed(0)}%`;
+      document.getElementById('featRvol').textContent = `${a.rvol.toFixed(2)}x`;
+      document.getElementById('featUpperWick').textContent = `${(a.upperWickPct * 100).toFixed(0)}%`;
+      document.getElementById('featLowerWick').textContent = `${(a.lowerWickPct * 100).toFixed(0)}%`;
+      document.getElementById('featAtr').textContent = formatPrice(a.atr);
+      const atrRetEl = document.getElementById('featAtrRet');
+      atrRetEl.textContent = `${a.atrNormRet >= 0 ? '+' : ''}${a.atrNormRet.toFixed(2)}x`;
+      atrRetEl.className = `font-bold ${a.atrNormRet >= 0 ? 'text-[#c5ff00]' : 'text-[#ff3b5c]'}`;
+
+      // Pillar 4: ML Ensemble Attribution
+      const mlContainer = document.getElementById('mlContributions');
+      mlContainer.innerHTML = a.contributions.map(item => {
+        const val = item.score;
+        const isPos = val >= 0;
+        const width = Math.min(50, Math.abs(val) / 2);
+        const barStyle = isPos
+          ? `left: 50%; width: ${width}%; background-color: #c5ff00;`
+          : `right: 50%; width: ${width}%; background-color: #ff3b5c;`;
+        return `
+          <div>
+            <div class="flex justify-between text-[10px] mb-0.5">
+              <span class="text-zinc-400">${item.name}</span>
+              <span class="${isPos ? 'text-[#c5ff00]' : 'text-[#ff3b5c]'} font-semibold">${isPos ? '+' : ''}${val.toFixed(0)}</span>
+            </div>
+            <div class="relative w-full h-1.5 bg-[#1b1f2a] rounded-full overflow-hidden">
+              <div class="absolute top-0 bottom-0 left-1/2 w-px bg-zinc-600"></div>
+              <div class="absolute top-0 bottom-0 rounded-full transition-all duration-300" style="${barStyle}"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function updateTrackerUI() {
+      const tbody = document.getElementById('trackerBody');
+      if (state.trackerLog.length === 0) return;
+
+      const hits = state.trackerLog.filter(r => r.hit).length;
+      document.getElementById('trackerHitRate').textContent = `${((hits / state.trackerLog.length) * 100).toFixed(1)}% (${hits}/${state.trackerLog.length})`;
+
+      tbody.innerHTML = state.trackerLog.slice(0, 10).map(row => `
+        <tr class="hover:bg-[#161922] transition-colors">
+          <td class="py-2 px-4 text-zinc-400">${formatTime(row.time)}</td>
+          <td class="py-2 px-4 text-zinc-200 font-semibold">${row.symbol} <span class="text-zinc-500">${row.tf}</span></td>
+          <td class="py-2 px-4 font-bold ${row.predDir === 'GREEN' ? 'text-[#c5ff00]' : 'text-[#ff3b5c]'}">${row.predDir}</td>
+          <td class="py-2 px-4 text-zinc-300">${row.conf}%</td>
+          <td class="py-2 px-4 font-bold ${row.actualDir === 'GREEN' ? 'text-[#c5ff00]' : 'text-[#ff3b5c]'}">${row.actualDir}</td>
+          <td class="py-2 px-4 text-right">
+            <span class="px-2 py-0.5 rounded text-[10px] font-bold ${row.hit ? 'bg-[#c5ff00]/15 text-[#c5ff00] border border-[#c5ff00]/30' : 'bg-[#ff3b5c]/15 text-[#ff3b5c] border border-[#ff3b5c]/30'}">
+              ${row.hit ? 'HIT' : 'MISS'}
+            </span>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function startCountdownTimer() {
+      if (state.countdownTimer) clearInterval(state.countdownTimer);
+      state.countdownTimer = setInterval(() => {
+        const stepMs = INTERVAL_MS[state.interval] || 60000;
+        const remMs = stepMs - (Date.now() % stepMs);
+        const mins = Math.floor(remMs / 60000);
+        const secs = Math.floor((remMs % 60000) / 1000);
+        document.getElementById('candleCountdown').textContent =
+          `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+      }, 250);
+    }
+
+    // =========================================================================
+    // 7. EVENT LISTENERS & INITIALIZATION
+    // =========================================================================
+    document.getElementById('symbolSelect').addEventListener('change', (e) => {
+      state.symbol = e.target.value;
+      loadMarketData();
+    });
+
+    document.querySelectorAll('.tf-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tf-btn').forEach(b => {
+          b.className = 'tf-btn px-2.5 py-1 rounded-md font-semibold transition-colors text-zinc-400 hover:text-white';
+        });
+        btn.className = 'tf-btn px-2.5 py-1 rounded-md font-semibold transition-colors bg-[#c5ff00] text-[#09090b]';
+        state.interval = btn.dataset.tf;
+        loadMarketData();
+      });
+    });
+
+    document.getElementById('refreshBtn').addEventListener('click', () => {
+      loadMarketData();
+    });
+
+    window.addEventListener('resize', resizeCanvas);
+
+    window.onload = () => {
+      resizeCanvas();
+      startCountdownTimer();
+      loadMarketData();
+    };
+  </script>
+</body>
+</html>
