@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>QuantPulse v3.1 Wiki | Plain-English Intraday Trading Guide</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+          },
+          colors: {
+            obsidian: '#0a0d12',
+            surface: '#111620',
+            limepulse: '#d0ff00',
+            electric: '#38bdf8',
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    html {
+      scroll-behavior: smooth;
+    }
+    body {
+      background-color: #0a0d12;
+      color: #f4f4f5;
+      font-family: 'Inter', sans-serif;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0a0d12;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #1e2636;
+      border-radius: 3px;
+    }
+    .wiki-card {
+      transition: border-color 0.2s ease, transform 0.15s ease;
+    }
+    .wiki-card:hover {
+      border-color: rgba(208, 255, 0, 0.45);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-[#0a0d12] text-zinc-100 antialiased">
+
+  <!-- ==================== STICKY TOP NAV ==================== -->
+  <header class="sticky top-0 z-30 bg-[#0a0d12]/95 backdrop-blur border-b border-[#1e2636] px-4 sm:px-6 py-3">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-[#d0ff00] text-[#0a0d12] flex items-center justify-center font-black text-sm shadow-[0_0_18px_rgba(208,255,0,0.28)]">
+          QP
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-white leading-none">
+            QuantPulse <span class="text-[#d0ff00]">v3.1</span> <span class="text-zinc-400 font-semibold">Wiki</span>
+          </h1>
+          <p class="text-[11px] text-zinc-400 mt-0.5">Plain-English Field Manual for Total Beginners</p>
+        </div>
+      </div>
+
+      <!-- Search Box -->
+      <div class="flex-1 max-w-md min-w-[220px]">
+        <div class="relative">
+          <input
+            id="wikiSearch"
+            type="text"
+            placeholder="Search any term (e.g. VWAP, FVG, Hurst, Triple-Barrier)..."
+            class="w-full bg-[#111620] border border-[#243044] rounded-xl pl-3.5 pr-9 py-2 text-xs sm:text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-[#d0ff00]"
+          />
+          <button id="clearSearchBtn" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-xs text-zinc-400 hover:text-white font-mono cursor-pointer">✕</button>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <a href="index.html" class="px-3.5 py-2 rounded-xl bg-[#111620] hover:bg-[#1a2232] border border-[#243044] text-xs font-bold text-[#38bdf8] transition-colors">
+          ← Back to Terminal
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== HERO SECTION ==================== -->
+  <section class="max-w-7xl w-full mx-auto px-4 sm:px-6 pt-8 pb-6">
+    <div class="bg-[#111620] border border-[#1e2636] rounded-3xl p-6 sm:p-9 relative overflow-hidden">
+      <div class="absolute -right-24 -top-24 w-72 h-72 rounded-full bg-[#d0ff00]/10 blur-3xl pointer-events-none"></div>
+      <div class="relative z-10 max-w-3xl">
+        <span class="inline-block px-3 py-1 rounded-full text-[11px] font-mono font-bold uppercase tracking-wider bg-[#d0ff00]/15 text-[#d0ff00] border border-[#d0ff00]/30 mb-3">
+          Zero Jargon · Beginner Friendly
+        </span>
+        <h2 class="text-2xl sm:text-4xl font-black tracking-tight text-white leading-tight">
+          Understand Every Chart, Button &amp; Metric in <span class="text-[#d0ff00]">QuantPulse v3.1</span>
+        </h2>
+        <p class="mt-3 text-sm sm:text-base text-zinc-300 leading-relaxed">
+          QuantPulse is a <strong>self-learning intraday trading terminal and research lab</strong>. Think of it as a
+          <strong>weather radar for price movement</strong>, not a crystal ball: it never guarantees what the next candle will do.
+          Instead, it grades probabilities, flags traps, and helps you manage risk before touching real money.
+        </p>
+
+        <!-- Category Filter Chips -->
+        <div class="mt-5 flex flex-wrap gap-2 text-xs" id="filterChips">
+          <button data-cat="ALL" class="cat-chip px-3 py-1.5 rounded-lg font-bold bg-[#d0ff00] text-[#0a0d12] cursor-pointer">All Topics</button>
+          <button data-cat="start" class="cat-chip px-3 py-1.5 rounded-lg font-semibold bg-[#0a0d12] text-zinc-300 border border-[#1e2636] hover:border-[#38bdf8] cursor-pointer">1. Quick Start</button>
+          <button data-cat="terms" class="cat-chip px-3 py-1.5 rounded-lg font-semibold bg-[#0a0d12] text-zinc-300 border border-[#1e2636] hover:border-[#38bdf8] cursor-pointer">2. Dictionary</button>
+          <button data-cat="candles" class="cat-chip px-3 py-1.5 rounded-lg font-semibold bg-[#0a0d12] text-zinc-300 border border-[#1e2636] hover:border-[#38bdf8] cursor-pointer">3. Chart Styles</button>
+          <button data-cat="smc" class="cat-chip px-3 py-1.5 rounded-lg font-semibold bg-[#0a0d12] text-zinc-300 border border-[#1e2636] hover:border-[#38bdf8] cursor-pointer">4. Patterns &amp; SMC</button>
+          <button data-cat="overlays" class="cat-chip px-3 py-1.5 rounded-lg font-semibold bg-[#0a0d12] text-zinc-300 border border-[#1e2636] hover:border-[#38bdf8] cursor-pointer">5. Bands &amp; VWAP</button>
+          <button data-cat="orderflow" class="cat-chip px-3 py-1.5 rounded-lg font-semibold bg-[#0a0d12] text-zinc-300 border border-[#1e2636] hover:border-[#38bdf8] cursor-pointer">6. Free vs Paid</button>
+          <button data-cat="quant" class="cat-chip px-3 py-1.5 rounded-lg font-semibold bg-[#0a0d12] text-zinc-300 border border-[#1e2636] hover:border-[#38bdf8] cursor-pointer">7. 9 Z-Scores</button>
+          <button data-cat="rules" class="cat-chip px-3 py-1.5 rounded-lg font-semibold bg-[#0a0d12] text-zinc-300 border border-[#1e2636] hover:border-[#38bdf8] cursor-pointer">8. Golden Rules</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== MAIN LAYOUT: SIDEBAR + CONTENT ==================== -->
+  <div class="max-w-7xl w-full mx-auto px-4 sm:px-6 pb-16 flex flex-col lg:flex-row gap-6 flex-1">
+
+    <!-- Sticky Left Sidebar TOC -->
+    <aside class="lg:w-64 shrink-0">
+      <div class="lg:sticky lg:top-24 bg-[#111620] border border-[#1e2636] rounded-2xl p-4 space-y-1 text-xs">
+        <p class="font-mono uppercase tracking-wider text-[10px] text-zinc-500 font-bold px-2.5 pb-1.5">On This Page</p>
+        <a href="#sec-start" class="block px-2.5 py-2 rounded-lg text-zinc-300 hover:bg-[#0a0d12] hover:text-[#d0ff00] transition-colors">1. Quick Start: 3 Tabs</a>
+        <a href="#sec-terms" class="block px-2.5 py-2 rounded-lg text-zinc-300 hover:bg-[#0a0d12] hover:text-[#d0ff00] transition-colors">2. Duffer's Dictionary</a>
+        <a href="#sec-candles" class="block px-2.5 py-2 rounded-lg text-zinc-300 hover:bg-[#0a0d12] hover:text-[#d0ff00] transition-colors">3. Chart Encodings</a>
+        <a href="#sec-smc" class="block px-2.5 py-2 rounded-lg text-zinc-300 hover:bg-[#0a0d12] hover:text-[#d0ff00] transition-colors">4. Patterns &amp; SMC</a>
+        <a href="#sec-overlays" class="block px-2.5 py-2 rounded-lg text-zinc-300 hover:bg-[#0a0d12] hover:text-[#d0ff00] transition-colors">5. Overlays &amp; Bands</a>
+        <a href="#sec-orderflow" class="block px-2.5 py-2 rounded-lg text-zinc-300 hover:bg-[#0a0d12] hover:text-[#d0ff00] transition-colors">6. Volume &amp; Free vs Paid</a>
+        <a href="#sec-quant" class="block px-2.5 py-2 rounded-lg text-zinc-300 hover:bg-[#0a0d12] hover:text-[#d0ff00] transition-colors">7. Quant &amp; 9 Z-Scores</a>
+        <a href="#sec-rules" class="block px-2.5 py-2 rounded-lg text-zinc-300 hover:bg-[#0a0d12] hover:text-[#d0ff00] transition-colors">8. Traps &amp; Golden Rules</a>
+        <div class="pt-3 mt-3 border-t border-[#1e2636] px-2.5">
+          <p class="text-[11px] text-zinc-400">Showing <strong id="visibleCount" class="text-[#d0ff00] tabular-nums">8</strong> sections</p>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Wiki Content -->
+    <main class="flex-1 space-y-6" id="wikiContent">
+
+      <!-- SECTION 1: QUICK START -->
+      <section id="sec-start" data-cat="start" class="wiki-section bg-[#111620] border border-[#1e2636] rounded-2xl p-5 sm:p-6">
+        <div class="flex items-center gap-2.5 mb-3">
+          <span class="px-2 py-0.5 rounded bg-[#d0ff00]/15 text-[#d0ff00] font-mono text-xs font-bold">01</span>
+          <h3 class="text-lg sm:text-xl font-extrabold text-white">Quick Start: How to Use the 3 Tabs</h3>
+        </div>
+        <p class="text-xs sm:text-sm text-zinc-400 mb-4">
+          If you have never traded before, start with <strong>Easy Buy/Sell</strong>, verify the exchange session is open, and practice on the ₹1,00,000 Virtual Paper-Trading Portfolio first.
+        </p>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs sm:text-sm">
+            <thead>
+              <tr class="border-b border-[#1e2636] text-[11px] uppercase text-zinc-400 bg-[#0a0d12]">
+                <th class="py-3 px-4 rounded-tl-lg">Tab</th>
+                <th class="py-3 px-4">Who It Is For</th>
+                <th class="py-3 px-4 rounded-tr-lg">What You Actually Do There</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-[#1e2636]/70">
+              <tr class="hover:bg-[#141b27]">
+                <td class="py-3 px-4 font-bold text-[#d0ff00]">Easy Buy/Sell</td>
+                <td class="py-3 px-4 text-zinc-300">Beginners &amp; quick checks</td>
+                <td class="py-3 px-4 text-zinc-300">Read the big action call (<code class="text-[#d0ff00]">BUY</code>, <code class="text-rose-400">SELL</code>, <code class="text-amber-300">WAIT</code>), check <strong>Target Zone</strong> and <strong>Safety Stop</strong>, confirm the session is live, and track the paper ledger.</td>
+              </tr>
+              <tr class="hover:bg-[#141b27]">
+                <td class="py-3 px-4 font-bold text-[#38bdf8]">Self-Assessment &amp; Lab</td>
+                <td class="py-3 px-4 text-zinc-300">Learners &amp; auditors</td>
+                <td class="py-3 px-4 text-zinc-300">Check whether past calls actually hit profit or stop-loss, drag the <strong>What-If Confidence Simulator</strong>, inspect calibration, and send email/Telegram digests.</td>
+              </tr>
+              <tr class="hover:bg-[#141b27]">
+                <td class="py-3 px-4 font-bold text-white">Quant Pro Terminal</td>
+                <td class="py-3 px-4 text-zinc-300">Chart nerds &amp; Quants</td>
+                <td class="py-3 px-4 text-zinc-300">Toggle candle styles, overlays, Volume Profile, FVG boxes, and sub-panels; inspect the 9 Z-score features and lock 3-bar trades.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- SECTION 2: CORE DICTIONARY -->
+      <section id="sec-terms" data-cat="terms" class="wiki-section bg-[#111620] border border-[#1e2636] rounded-2xl p-5 sm:p-6">
+        <div class="flex items-center gap-2.5 mb-4">
+          <span class="px-2 py-0.5 rounded bg-[#d0ff00]/15 text-[#d0ff00] font-mono text-xs font-bold">02</span>
+          <h3 class="text-lg sm:text-xl font-extrabold text-white">Core Site Terms (Duffer's Dictionary)</h3>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5 text-xs sm:text-sm">
+          <div class="wiki-card bg-[#0a0d12] border border-[#1e2636] rounded-xl p-4">
+            <h4 class="font-bold text-[#d0ff00] mb-1">Candle (OHLCV Bar)</h4>
+            <p class="text-zinc-300">One time box showing <strong>Open</strong> (start), <strong>High</strong> (top spike), <strong>Low</strong> (bottom dip), <strong>Close</strong> (finish), and <strong>Volume</strong> (amount traded). Green/lime means buyers won; red/rose means sellers won.</p>
+          </div>
+          <div class="wiki-card bg-[#0a0d12] border border-[#1e2636] rounded-xl p-4">
+            <h4 class="font-bold text-[#d0ff00] mb-1">Intraday</h4>
+            <p class="text-zinc-300">A trade opened and closed within the same day—no holding overnight surprises while you sleep.</p>
+          </div>
+          <div class="wiki-card bg-[#0a0d12] border border-[#1e2636] rounded-xl p-4">
+            <h4 class="font-bold text-[#38bdf8] mb-1">Session Gating</h4>
+            <p class="text-zinc-300">A bouncer that checks if the exchange is actually open (NSE: 09:15–15:30 IST, US: 09:30–16:00 NY, Crypto: 24/7). Closed markets pause live logging so stale bars never mess up learning.</p>
+          </div>
+          <div class="wiki-card bg-[#0a0d12] border border-[#1e2636] rounded-xl p-4">
+            <h4 class="font-bold text-[#38bdf8] mb-1">Triple-Barrier (3-Bar Horizon)</h4>
+            <p class="text-zinc-300">Rules for grading every call over 3 candles: <strong>TP_HIT</strong> (+1.2 ATR profit target), <strong>SL_HIT</strong> (-0.8 ATR safety stop), or <strong>TIME_EXIT</strong> (closes at market after 3 bars).</p>
+          </div>
+          <div class="wiki-card bg-[#0a0d12] border border-[#1e2636] rounded-xl p-4">
+            <h4 class="font-bold text-emerald-400 mb-1">Net of Fees (~0.05%)</h4>
+            <p class="text-zinc-300">Real trading charges brokerage, taxes, and slippage. QuantPulse subtracts a round-trip fee from paper trades so fake profits don't fool you.</p>
+          </div>
+          <div class="wiki-card bg-[#0a0d12] border border-[#1e2636] rounded-xl p-4">
+            <h4 class="font-bold text-emerald-400 mb-1">Platt Calibration</h4>
+            <p class="text-zinc-300">A reality adjuster. If a raw model says "85% sure" but historically wins ~68% in that bucket, calibration pulls the number back down toward reality.</p>
+          </div>
+          <div class="wiki-card bg-[#0a0d12] border border-[#1e2636] rounded-xl p-4">
+            <h4 class="font-bold text-amber-300 mb-1">Champion vs. Challenger</h4>
+            <p class="text-zinc-300">Two brains running side by side. <strong>Champion</strong> calls live signals; <strong>Challenger</strong> trains on new data and only takes over after outperforming over enough bars.</p>
+          </div>
+          <div class="wiki-card bg-[#0a0d12] border border-[#1e2636] rounded-xl p-4">
+            <h4 class="font-bold text-rose-400 mb-1">Drift Circuit Breaker (&lt;48%)</h4>
+            <p class="text-zinc-300">An emergency brake. If rolling accuracy falls below 48%, live calls pause and roll back to a saved checkpoint while shadow-testing recovers.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 3: CHART ENCODINGS -->
+      <section id="sec-candles" data-cat="candles" class="wiki-section bg-[#111620] border border-[#1e2636] rounded-2xl p-5 sm:p-6">
+        <div class="flex items-center gap-2.5 mb-4">
+          <span class="px-2 py-0.5 rounded bg-[#d0ff00]/15 text-[#d0ff00] font-mono text-xs font-bold">03</span>
+          <h3 class="text-lg sm:text-xl font-extrabold text-white">Chart Encodings: Changing the Shape of Candles</h3>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs sm:text-sm">
+            <thead>
+              <tr class="border-b border-[#1e2636] text-[11px] uppercase text-zinc-400 bg-[#0a0d12]">
+                <th class="py-3 px-4">Style</th>
+                <th class="py-3 px-4">Plain-English Meaning</th>
+                <th class="py-3 px-4">Best For</th>
+                <th class="py-3 px-4">Watch Out For</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-[#1e2636]/70">
+              <tr class="hover:bg-[#141b27]">
+                <td class="py-3 px-4 font-bold text-white">Candles</td>
+                <td class="py-3 px-4 text-zinc-300">Raw truth for each clock bar</td>
+                <td class="py-3 px-4 text-zinc-300">Exact entry, stop, and high/low prices</td>
+                <td class="py-3 px-4 text-zinc-400">Noisy zig-zags during quiet hours</td>
+              </tr>
+              <tr class="hover:bg-[#141b27]">
+                <td class="py-3 px-4 font-bold text-[#d0ff00]">Heikin-Ashi</td>
+                <td class="py-3 px-4 text-zinc-300">Averaged, smoothed candles</td>
+                <td class="py-3 px-4 text-zinc-300">Staying calm inside steady trends</td>
+                <td class="py-3 px-4 text-zinc-400">Lagged exits; prices are averaged, not exact fills</td>
+              </tr>
+              <tr class="hover:bg-[#141b27]">
+                <td class="py-3 px-4 font-bold text-[#38bdf8]">Hollow Candles</td>
+                <td class="py-3 px-4 text-zinc-300">Color = close vs. prev close; fill = open vs. close</td>
+                <td class="py-3 px-4 text-zinc-300">Spotting pullbacks inside a bigger move</td>
+                <td class="py-3 px-4 text-zinc-400">Takes a minute to get used to reading</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- SECTION 4: PATTERNS & SMC -->
+      <section id="sec-smc" data-cat="smc" class="wiki-section bg-[#111620] border border-[#1e2636] rounded-2xl p-5 sm:p-6">
+        <div class="flex items-center gap-2.5 mb-4">
+          <span class="px-2 py-0.5 rounded bg-[#d0ff00]/15 text-[#d0ff00] font-mono text-xs font-bold">04</span>
+          <h3 class="text-lg sm:text-xl font-extrabold text-white">Price Action, Patterns &amp; Market Structure (SMC)</h3>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 text-xs sm:text-sm">
+          <div class="wiki-card bg-[#0a0d12] border border-[#1e2636] rounded-xl p-4">
+            <span class="text-[10px] font-mono font-bold text-[#d0ff00]">HMR</span>
+            <h4 class="font-bold text-white mt-0.5 mb-1">Hammer / Pin Bar</h4>
+            <p class="text-zinc-300">Long bottom tail—sellers pushed down hard, then buyers shoved price right back up.</p>
+          </div>
+          <div class="wiki-card bg-[#0a0d12] border border-[#1e2636] rounded-xl p-4">
+            <span class="text-[10px] font-mono font-bold text-rose-400">S.STAR</span>
+            <h4 class="font-bold text-white mt-0.5 mb-1">Shooting Star</h4>
+            <p class="text-zinc-300">Long top tail—buyers tried to rally, then sellers slammed price back down.</p>
+          </div>
+          <div class="wiki-card bg-[#0a0d12] border border-[#1e2636] rounded-xl p-4">
+            <span class="text-[10px] font-mono font-bold text-[#38bdf8]">ENG+ / ENG-</span>
+            <h4 class="font-bold text-white mt-0.5 mb-1">Engulfing Bar</h4>
+            <p class="text-zinc-300">One strong candle completely swallows the previous opposite candle's body.</p>
+          </div>
+          <div class="wiki-card bg-[#0a0d12] border border-[#1e2636] rounded-xl p-4">
+            <span class="text-[10px] font-mono font-bold text-amber-300">IB</span>
+            <h4 class="font-bold text-white mt-0.5 mb-1">Inside Bar</h4>
+            <p class="text-zinc-300">A quiet candle tucked inside the prior bar's high and low—often coils before a breakout.</p>
+          </div>
+          <div class="wiki-card bg-[#0a0d12] border border-[#1e2636] rounded-xl p-4">
+            <span class="text-[10px] font-mono font-bold text-emerald-400">FVG</span>
+            <h4 class="font-bold text-white mt-0.5 mb-1">Fair Value Gap (Imbalance)</h4>
+            <p class="text-zinc-300">A fast jump leaving a shaded "vacuum" on the chart that price sometimes revisits.</p>
+          </div>
+          <div class="wiki-card bg-[#0a0d12] border border-[#1e2636] rounded-xl p-4">
+            <span class="text-[10px] font-mono font-bold text-[#38bdf8]">ORB / BOS</span>
+            <h4 class="font-bold text-white mt-0.5 mb-1">Opening Range &amp; Structure</h4>
+            <p class="text-zinc-300"><strong>ORB</strong> marks the first few bars' high/low; <strong>BOS / CHoCH</strong> track swing levels breaking to confirm or flip trend.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 5: OVERLAYS & BANDS -->
+      <section id="sec-overlays" data-cat="overlays" class="wiki-section bg-[#111620] border border-[#1e2636] rounded-2xl p-5 sm:p-6">
+        <div class="flex items-center gap-2.5 mb-4">
+          <span class="px-2 py-0.5 rounded bg-[#d0ff00]/15 text-[#d0ff00] font-mono text-xs font-bold">05</span>
+          <h3 class="text-lg sm:text-xl font-extrabold text-white">Overlays, Bands &amp; Fair Value Lines</h3>
+        </div>
+        <div class="space-y-3 text-xs sm:text-sm">
+          <div class="flex flex-col sm:flex-row sm:items-center gap-2 bg-[#0a0d12] border border-[#1e2636] rounded-xl p-3.5">
+            <span class="font-mono font-bold text-[#38bdf8] sm:w-44 shrink-0">VWAP &amp; ±2σ Bands</span>
+            <p class="text-zinc-300">Average session price weighted by trade size. Above VWAP leans buyer-controlled; outer ±2σ bands show stretched rubber-band zones.</p>
+          </div>
+          <div class="flex flex-col sm:flex-row sm:items-center gap-2 bg-[#0a0d12] border border-[#1e2636] rounded-xl p-3.5">
+            <span class="font-mono font-bold text-[#d0ff00] sm:w-44 shrink-0">EMA 9 / 21 Ribbon</span>
+            <p class="text-zinc-300">Smoothed trailing averages. EMA 9 reacts faster to price turns; EMA 21 shows the slightly calmer short-term trend slope.</p>
+          </div>
+          <div class="flex flex-col sm:flex-row sm:items-center gap-2 bg-[#0a0d12] border border-[#1e2636] rounded-xl p-3.5">
+            <span class="font-mono font-bold text-purple-400 sm:w-44 shrink-0">Bollinger Bands (SQZ)</span>
+            <p class="text-zinc-300">Volatility walls around a 20-bar average. When the bands pinch tight (<strong>SQZ</strong>), a larger move is often brewing—though direction isn't guaranteed.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 6: ORDER FLOW & FREE VS PAID -->
+      <section id="sec-orderflow" data-cat="orderflow" class="wiki-section bg-[#111620] border border-[#1e2636] rounded-2xl p-5 sm:p-6">
+        <div class="flex items-center gap-2.5 mb-4">
+          <span class="px-2 py-0.5 rounded bg-[#d0ff00]/15 text-[#d0ff00] font-mono text-xs font-bold">06</span>
+          <h3 class="text-lg sm:text-xl font-extrabold text-white">Volume, Order Flow &amp; Free vs. Paid Data</h3>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs sm:text-sm">
+            <thead>
+              <tr class="border-b border-[#1e2636] text-[11px] uppercase text-zinc-400 bg-[#0a0d12]">
+                <th class="py-3 px-4">Visual / Metric</th>
+                <th class="py-3 px-4">What It Shows</th>
+                <th class="py-3 px-4">Free Feed Status</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-[#1e2636]/70">
+              <tr class="hover:bg-[#141b27]">
+                <td class="py-3 px-4 font-bold text-[#d0ff00]">Volume Profile (VPVR) &amp; POC</td>
+                <td class="py-3 px-4 text-zinc-300">Horizontal bars showing where volume traded; <strong>POC</strong> is the busiest price magnet.</td>
+                <td class="py-3 px-4 text-emerald-400 font-semibold">Included (OHLCV window)</td>
+              </tr>
+              <tr class="hover:bg-[#141b27]">
+                <td class="py-3 px-4 font-bold text-white">RVOL &amp; OBV</td>
+                <td class="py-3 px-4 text-zinc-300">Activity vs. normal for that time of day, plus cumulative up/down volume.</td>
+                <td class="py-3 px-4 text-emerald-400 font-semibold">Free on standard OHLCV</td>
+              </tr>
+              <tr class="hover:bg-[#141b27]">
+                <td class="py-3 px-4 font-bold text-[#38bdf8]">CVD (Cumulative Delta)</td>
+                <td class="py-3 px-4 text-zinc-300">Aggressive buy vs. sell pressure over time.</td>
+                <td class="py-3 px-4 text-amber-300 font-semibold">Proxy on free feeds; exact needs tick data</td>
+              </tr>
+              <tr class="hover:bg-[#141b27]">
+                <td class="py-3 px-4 font-bold text-zinc-200">Footprints, DOM &amp; Heatmaps</td>
+                <td class="py-3 px-4 text-zinc-300">Bid×Ask volume inside each candle and resting limit order walls.</td>
+                <td class="py-3 px-4 text-rose-400 font-semibold">Generally paid L2 / higher-tier feeds</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- SECTION 7: QUANT & 9 Z-SCORES -->
+      <section id="sec-quant" data-cat="quant" class="wiki-section bg-[#111620] border border-[#1e2636] rounded-2xl p-5 sm:p-6">
+        <div class="flex items-center gap-2.5 mb-2">
+          <span class="px-2 py-0.5 rounded bg-[#d0ff00]/15 text-[#d0ff00] font-mono text-xs font-bold">07</span>
+          <h3 class="text-lg sm:text-xl font-extrabold text-white">Quant Telemetry &amp; The 9 Z-Score Features</h3>
+        </div>
+        <p class="text-xs sm:text-sm text-zinc-400 mb-4">
+          Each feature is standardized into roughly <strong>-3 to +3</strong> so crypto, Nifty, Gold, and Forex share the exact same math scale. <strong>Hurst (40)</strong> tells you whether the market leans trending (&gt;0.55) or mean-reverting (&lt;0.45).
+        </p>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-xs sm:text-sm">
+          <div class="bg-[#0a0d12] border border-[#1e2636] rounded-xl p-3.5"><strong class="text-[#d0ff00]">1. VWAP Z-Score</strong><p class="text-zinc-400 text-xs mt-0.5">Distance from session fair value.</p></div>
+          <div class="bg-[#0a0d12] border border-[#1e2636] rounded-xl p-3.5"><strong class="text-[#d0ff00]">2. Time-of-Day RVOL</strong><p class="text-zinc-400 text-xs mt-0.5">Session-adjusted volume spike.</p></div>
+          <div class="bg-[#0a0d12] border border-[#1e2636] rounded-xl p-3.5"><strong class="text-[#d0ff00]">3. 3-Bar ATR Momentum</strong><p class="text-zinc-400 text-xs mt-0.5">Short-term push relative to ATR.</p></div>
+          <div class="bg-[#0a0d12] border border-[#1e2636] rounded-xl p-3.5"><strong class="text-[#38bdf8]">4. Body Conviction</strong><p class="text-zinc-400 text-xs mt-0.5">How decisive the candle body is.</p></div>
+          <div class="bg-[#0a0d12] border border-[#1e2636] rounded-xl p-3.5"><strong class="text-[#38bdf8]">5. Wick Rejection × RVOL</strong><p class="text-zinc-400 text-xs mt-0.5">Volume-backed tail rejection.</p></div>
+          <div class="bg-[#0a0d12] border border-[#1e2636] rounded-xl p-3.5"><strong class="text-[#38bdf8]">6. OrderFlow (OBI + CVD)</strong><p class="text-zinc-400 text-xs mt-0.5">Book/delta pressure when available.</p></div>
+          <div class="bg-[#0a0d12] border border-[#1e2636] rounded-xl p-3.5"><strong class="text-emerald-400">7. 15m HTF Confluence</strong><p class="text-zinc-400 text-xs mt-0.5">Bigger-timeframe trend alignment.</p></div>
+          <div class="bg-[#0a0d12] border border-[#1e2636] rounded-xl p-3.5"><strong class="text-emerald-400">8. RSI(14) Regime Slope</strong><p class="text-zinc-400 text-xs mt-0.5">Momentum slope adjusted by Hurst.</p></div>
+          <div class="bg-[#0a0d12] border border-[#1e2636] rounded-xl p-3.5"><strong class="text-emerald-400">9. Macro Lead-Lag</strong><p class="text-zinc-400 text-xs mt-0.5">Cross-asset lead (BTC, Nifty/VIX, DXY).</p></div>
+        </div>
+      </section>
+
+      <!-- SECTION 8: GOLDEN RULES -->
+      <section id="sec-rules" data-cat="rules" class="wiki-section bg-[#111620] border border-[#d0ff00]/30 rounded-2xl p-5 sm:p-6">
+        <div class="flex items-center gap-2.5 mb-4">
+          <span class="px-2 py-0.5 rounded bg-[#d0ff00]/15 text-[#d0ff00] font-mono text-xs font-bold">08</span>
+          <h3 class="text-lg sm:text-xl font-extrabold text-white">Common Traps &amp; Golden Rules for Beginners</h3>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3.5 text-xs sm:text-sm">
+          <div class="bg-[#0a0d12] border border-[#1e2636] rounded-xl p-4">
+            <h4 class="font-bold text-amber-300 mb-1">1. Respect Mid-Range Chop</h4>
+            <p class="text-zinc-300">Inside a messy box with low RVOL, candle shapes lie often. <strong>WAIT / NO TRADE</strong> is a real position.</p>
+          </div>
+          <div class="bg-[#0a0d12] border border-[#1e2636] rounded-xl p-4">
+            <h4 class="font-bold text-rose-400 mb-1">2. Beware News Spikes</h4>
+            <p class="text-zinc-300">Headlines widen spreads and blow past stops. Always glance at the trap pill before clicking.</p>
+          </div>
+          <div class="bg-[#0a0d12] border border-[#1e2636] rounded-xl p-4">
+            <h4 class="font-bold text-[#d0ff00] mb-1">3. Keep Charts Clean</h4>
+            <p class="text-zinc-300">Pick <strong>1 anchor</strong> (VWAP + POC), <strong>1 risk rule</strong> (ATR TP/SL), and <strong>1 confirmation</strong> (RVOL or HTF)—never turn on everything at once.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Empty Search State -->
+      <div id="emptyState" class="hidden text-center py-12 bg-[#111620] border border-[#1e2636] rounded-2xl">
+        <p class="text-zinc-300 font-bold text-sm">No matching terms found.</p>
+        <p class="text-zinc-500 text-xs mt-1">Try searching for <code class="text-[#d0ff00]">VWAP</code>, <code class="text-[#d0ff00]">FVG</code>, <code class="text-[#d0ff00]">Hurst</code>, or <code class="text-[#d0ff00]">POC</code>.</p>
+      </div>
+
+    </main>
+  </div>
+
+  <footer class="border-t border-[#1e2636] py-4 px-4 text-center text-[11px] text-zinc-500">
+    QuantPulse v3.1 Wiki · Educational Reference Only (Not Financial Advice) · Always paper-trade before risking real capital.
+  </footer>
+
+  <script>
+    const searchInput = document.getElementById('wikiSearch');
+    const clearBtn = document.getElementById('clearSearchBtn');
+    const sections = Array.from(document.querySelectorAll('.wiki-section'));
+    const chips = Array.from(document.querySelectorAll('.cat-chip'));
+    const visibleCountEl = document.getElementById('visibleCount');
+    const emptyState = document.getElementById('emptyState');
+
+    let activeCat = 'ALL';
+
+    function filterWiki() {
+      const q = (searchInput.value || '').trim().toLowerCase();
+      clearBtn.classList.toggle('hidden', !q);
+
+      let shown = 0;
+      sections.forEach(sec => {
+        const catMatch = activeCat === 'ALL' || sec.dataset.cat === activeCat;
+        const textMatch = !q || sec.textContent.toLowerCase().includes(q);
+        const show = catMatch && textMatch;
+        sec.classList.toggle('hidden', !show);
+        if (show) shown++;
+      });
+
+      visibleCountEl.textContent = shown;
+      emptyState.classList.toggle('hidden', shown > 0);
+    }
+
+    searchInput.addEventListener('input', filterWiki);
+    clearBtn.addEventListener('click', () => {
+      searchInput.value = '';
+      filterWiki();
+      searchInput.focus();
+    });
+
+    chips.forEach(chip => {
+      chip.addEventListener('click', () => {
+        activeCat = chip.dataset.cat;
+        chips.forEach(c => {
+          c.className = c.dataset.cat === activeCat
+            ? 'cat-chip px-3 py-1.5 rounded-lg font-bold bg-[#d0ff00] text-[#0a0d12] cursor-pointer'
+            : 'cat-chip px-3 py-1.5 rounded-lg font-semibold bg-[#0a0d12] text-zinc-300 border border-[#1e2636] hover:border-[#38bdf8] cursor-pointer';
+        });
+        filterWiki();
+      });
+    });
+  </script>
+</body>
+</html>
