@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>QuantPulse v3.5 | Paper Portfolio &amp; Reconciliation</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body { background-color: #0a0d12; color: #f4f4f5; font-family: 'Inter', sans-serif; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+  </style>
+</head>
+<body class="min-h-screen bg-[#0a0d12] text-zinc-100 antialiased">
+
+  <!-- Top Bar -->
+  <header class="sticky top-0 z-20 bg-[#0a0d12]/95 backdrop-blur border-b border-[#1e2636] px-4 sm:px-6 py-3">
+    <div class="max-w-[1560px] mx-auto flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-[#d0ff00] text-[#0a0d12] flex items-center justify-center font-black text-sm">QP</div>
+        <div>
+          <h1 class="text-base sm:text-lg font-extrabold text-white leading-none">
+            Paper Portfolio <span class="text-[#d0ff00]">Audit</span>
+          </h1>
+          <p class="text-[11px] text-zinc-400 mt-0.5">Net P&amp;L Truth · Fee Drag · Equity Reconciliation</p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2 text-xs">
+        <a href="index.html" class="px-3 py-2 rounded-xl bg-[#111620] hover:bg-[#182030] border border-[#1e2636] font-semibold text-zinc-200">
+          ← Terminal (index.html)
+        </a>
+        <button id="refreshBtn" class="px-3 py-2 rounded-xl bg-[#38bdf8]/15 hover:bg-[#38bdf8]/25 border border-[#38bdf8]/40 font-bold text-[#38bdf8] cursor-pointer">
+          Sync Sheet
+        </button>
+        <button id="reconcileBtn" class="px-3 py-2 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 font-bold text-amber-300 cursor-pointer">
+          Reconcile Equity
+        </button>
+        <button id="exportCsvBtn" class="px-3 py-2 rounded-xl bg-[#d0ff00] hover:bg-[#bce600] font-extrabold text-[#0a0d12] cursor-pointer">
+          Export CSV
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-[1560px] mx-auto px-4 sm:px-6 py-6 space-y-6">
+
+    <!-- Drift / Status Banner -->
+    <div id="driftBanner" class="bg-[#111620] border border-[#1e2636] rounded-2xl px-4 py-3 text-xs flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2">
+        <span id="driftDot" class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+        <span id="driftText" class="text-zinc-200 font-medium">Loading Sheet portfolio state...</span>
+      </div>
+      <span id="syncMeta" class="font-mono text-zinc-400">Endpoint: preconfigured</span>
+    </div>
+
+    <!-- Top KPIs -->
+    <section class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3.5 tabular-nums">
+      <div class="bg-[#111620] border border-[#1e2636] rounded-2xl p-4">
+        <span class="text-[11px] text-zinc-400 block">Starting Capital</span>
+        <span id="kpiStartCap" class="text-xl font-black text-white mt-1 block">₹1,00,000</span>
+      </div>
+      <div class="bg-[#111620] border border-[#1e2636] rounded-2xl p-4">
+        <span class="text-[11px] text-zinc-400 block">Gross P&amp;L</span>
+        <span id="kpiGrossPnl" class="text-xl font-black text-emerald-400 mt-1 block">₹0</span>
+      </div>
+      <div class="bg-[#111620] border border-[#1e2636] rounded-2xl p-4">
+        <span class="text-[11px] text-zinc-400 block">Total Fees</span>
+        <span id="kpiFees" class="text-xl font-black text-rose-400 mt-1 block">−₹0</span>
+      </div>
+      <div class="bg-[#111620] border border-[#1e2636] rounded-2xl p-4">
+        <span class="text-[11px] text-zinc-400 block">Net P&amp;L</span>
+        <span id="kpiNetPnl" class="text-xl font-black text-[#d0ff00] mt-1 block">₹0</span>
+      </div>
+      <div class="bg-[#111620] border border-[#1e2636] rounded-2xl p-4">
+        <span class="text-[11px] text-zinc-400 block">Reconciled Equity</span>
+        <span id="kpiEquity" class="text-xl font-black text-[#38bdf8] mt-1 block">₹1,00,000</span>
+      </div>
+      <div class="bg-[#111620] border border-[#1e2636] rounded-2xl p-4">
+        <span class="text-[11px] text-zinc-400 block">Net Win Rate (&gt;₹0)</span>
+        <span id="kpiNetWinRate" class="text-xl font-black text-amber-300 mt-1 block">0.0%</span>
+        <span id="kpiNetWinSub" class="text-[10px] text-zinc-500">0 / 0 trades</span>
+      </div>
+    </section>
+
+    <!-- Equity Curve + Cash Flow Summary -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+      <div class="lg:col-span-8 bg-[#111620] border border-[#1e2636] rounded-2xl p-5">
+        <div class="flex items-center justify-between mb-3">
+          <div>
+            <h2 class="text-sm sm:text-base font-bold text-white">Reconciled Equity Curve vs. Logged Equity</h2>
+            <p class="text-xs text-zinc-400">Highlights accounting gaps (like ₹6.02 drift) before trusting ROI.</p>
+          </div>
+          <div class="flex gap-3 font-mono text-[11px]">
+            <span class="text-[#d0ff00]">● Reconciled</span>
+            <span class="text-[#38bdf8]">● Logged</span>
+          </div>
+        </div>
+        <div class="w-full h-[270px] bg-[#0a0d12] border border-[#1e2636] rounded-xl overflow-hidden">
+          <canvas id="equityCanvas" class="w-full h-full block"></canvas>
+        </div>
+      </div>
+
+      <div class="lg:col-span-4 bg-[#111620] border border-[#1e2636] rounded-2xl p-5 flex flex-col justify-between space-y-4">
+        <div>
+          <h2 class="text-sm sm:text-base font-bold text-white mb-1">Money In / Money Out</h2>
+          <p class="text-xs text-zinc-400 mb-3">Funding deposits, task deployments, fee drag, and returns.</p>
+          <div class="space-y-2 text-xs tabular-nums">
+            <div class="flex justify-between bg-[#0a0d12] border border-[#1e2636] rounded-xl px-3.5 py-2.5">
+              <span class="text-zinc-400">Money In (Deposits + Returns)</span>
+              <span id="cashInVal" class="font-mono font-bold text-emerald-400">₹0</span>
+            </div>
+            <div class="flex justify-between bg-[#0a0d12] border border-[#1e2636] rounded-xl px-3.5 py-2.5">
+              <span class="text-zinc-400">Money Out (Deploy + Fees)</span>
+              <span id="cashOutVal" class="font-mono font-bold text-rose-400">₹0</span>
+            </div>
+            <div class="flex justify-between bg-[#0a0d12] border border-[#1e2636] rounded-xl px-3.5 py-2.5">
+              <span class="text-zinc-400">Max Equity Drift Detected</span>
+              <span id="maxDriftVal" class="font-mono font-bold text-amber-300">₹0.00</span>
+            </div>
+          </div>
+        </div>
+
+        <form id="fundForm" class="pt-3 border-t border-[#1e2636] space-y-2 text-xs">
+          <label class="text-zinc-300 font-semibold block">Record Funding / Withdrawal (INR)</label>
+          <div class="flex gap-2">
+            <select id="fundDir" class="bg-[#0a0d12] border border-[#1e2636] rounded-lg px-2.5 py-2 text-white">
+              <option value="IN">MONEY_IN</option>
+              <option value="OUT">MONEY_OUT</option>
+            </select>
+            <input id="fundAmt" type="number" min="100" step="100" value="10000" class="flex-1 bg-[#0a0d12] border border-[#1e2636] rounded-lg px-3 py-2 font-mono text-white" />
+            <button type="submit" class="px-3.5 py-2 rounded-lg bg-[#d0ff00] text-[#0a0d12] font-bold cursor-pointer">Save</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- Per-Asset Breakdown Table -->
+    <section class="bg-[#111620] border border-[#1e2636] rounded-2xl overflow-hidden">
+      <div class="px-5 py-3.5 border-b border-[#1e2636] bg-[#0d1119] flex flex-wrap items-center justify-between gap-2">
+        <h2 class="text-sm font-bold text-white">Asset-Level Net Profitability &amp; Fee Drag</h2>
+        <span class="text-xs text-zinc-400">Sorted by worst net P&amp;L first</span>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse text-xs tabular-nums">
+          <thead>
+            <tr class="border-b border-[#1e2636] text-[11px] uppercase text-zinc-400 bg-[#0a0d12]">
+              <th class="py-3 px-4">Symbol</th>
+              <th class="py-3 px-4">Trades</th>
+              <th class="py-3 px-4">Net Win % (&gt;₹0)</th>
+              <th class="py-3 px-4">Gross P&amp;L</th>
+              <th class="py-3 px-4">Fees</th>
+              <th class="py-3 px-4">Net P&amp;L</th>
+              <th class="py-3 px-4">Avg Net / Trade</th>
+            </tr>
+          </thead>
+          <tbody id="assetTableBody" class="divide-y divide-[#1e2636]/70"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Trade Ledger + Reconciliation Diffs -->
+    <section class="bg-[#111620] border border-[#1e2636] rounded-2xl overflow-hidden">
+      <div class="px-5 py-3.5 border-b border-[#1e2636] bg-[#0d1119] flex flex-wrap items-center justify-between gap-2">
+        <h2 class="text-sm font-bold text-white">Recent Paper Trades &amp; Equity Check</h2>
+        <input id="filterInput" type="text" placeholder="Filter symbol (e.g. RELIANCE, GBPUSD)" class="bg-[#0a0d12] border border-[#1e2636] rounded-lg px-3 py-1.5 text-xs text-white w-60" />
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse text-xs tabular-nums">
+          <thead>
+            <tr class="border-b border-[#1e2636] text-[11px] uppercase text-zinc-400 bg-[#0a0d12]">
+              <th class="py-3 px-4">Time</th>
+              <th class="py-3 px-4">Symbol</th>
+              <th class="py-3 px-4">Outcome</th>
+              <th class="py-3 px-4">Gross</th>
+              <th class="py-3 px-4">Fees</th>
+              <th class="py-3 px-4">Net P&amp;L</th>
+              <th class="py-3 px-4">Logged Eq</th>
+              <th class="py-3 px-4">Reconciled Eq</th>
+              <th class="py-3 px-4">Drift</th>
+            </tr>
+          </thead>
+          <tbody id="tradesTableBody" class="divide-y divide-[#1e2636]/70"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycbzcWrMawNlFT9wplOVfFCU8wZDFSFGFKr_BTbgDGRoDBaRJ9N86ON08LKvXldB6w8sD/exec';
+    const gasUrl = localStorage.getItem('qp_script_url') || DEFAULT_GAS_URL;
+    document.getElementById('syncMeta').textContent = `Endpoint: ${gasUrl.slice(0, 46)}...`;
+
+    let portfolioData = {
+      startingCapital: 100000,
+      cashIn: 100000,
+      cashOut: 0,
+      trades: []
+    };
+
+    const fmtInr = (n) => `${n < 0 ? '−' : ''}₹${Math.abs(Number(n) || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+
+    function computeReconciliation(raw) {
+      const startCap = Number(raw.startingCapital ?? 100000);
+      let eq = startCap;
+      let grossSum = 0, feeSum = 0, netSum = 0, netWins = 0, maxDrift = 0;
+      const byAsset = {};
+
+      const rows = (raw.trades || []).map(t => {
+        const gross = Number(t.grossPnl ?? 0);
+        const fees = Math.abs(Number(t.fees ?? 0));
+        const net = Number(t.netPnl ?? (gross - fees));
+        const loggedEq = t.loggedEquity == null ? null : Number(t.loggedEquity);
+        const expectedEq = +(eq + net).toFixed(2);
+        const drift = loggedEq == null || Number.isNaN(loggedEq) ? 0 : +(loggedEq - expectedEq).toFixed(2);
+        maxDrift = Math.max(maxDrift, Math.abs(drift));
+
+        grossSum += gross;
+        feeSum += fees;
+        netSum += net;
+        if (net > 0) netWins++;
+        eq = expectedEq;
+
+        const sym = t.symbol || 'UNKNOWN';
+        if (!byAsset[sym]) byAsset[sym] = { sym, count: 0, wins: 0, gross: 0, fees: 0, net: 0 };
+        byAsset[sym].count++;
+        if (net > 0) byAsset[sym].wins++;
+        byAsset[sym].gross += gross;
+        byAsset[sym].fees += fees;
+        byAsset[sym].net += net;
+
+        return { ...t, gross, fees, net, loggedEq, expectedEq, drift };
+      });
+
+      return {
+        startCap, grossSum, feeSum, netSum, finalEq: eq,
+        count: rows.length, netWins,
+        netWinRate: rows.length ? ((netWins / rows.length) * 100).toFixed(1) : '0.0',
+        maxDrift, rows,
+        assets: Object.values(byAsset).sort((a, b) => a.net - b.net)
+      };
+    }
+
+    function renderAll() {
+      const r = computeReconciliation(portfolioData);
+      document.getElementById('kpiStartCap').textContent = fmtInr(r.startCap);
+      document.getElementById('kpiGrossPnl').textContent = fmtInr(r.grossSum);
+      document.getElementById('kpiFees').textContent = `−${fmtInr(r.feeSum).replace(/^−/, '')}`;
+      const netEl = document.getElementById('kpiNetPnl');
+      netEl.textContent = fmtInr(r.netSum);
+      netEl.className = `text-xl font-black mt-1 block ${r.netSum >= 0 ? 'text-[#d0ff00]' : 'text-rose-400'}`;
+      document.getElementById('kpiEquity').textContent = fmtInr(r.finalEq);
+      document.getElementById('kpiNetWinRate').textContent = `${r.netWinRate}%`;
+      document.getElementById('kpiNetWinSub').textContent = `${r.netWins} / ${r.count} net > ₹0`;
+
+      document.getElementById('cashInVal').textContent = fmtInr(portfolioData.cashIn ?? r.startCap);
+      document.getElementById('cashOutVal').textContent = fmtInr(portfolioData.cashOut ?? r.feeSum);
+      document.getElementById('maxDriftVal').textContent = fmtInr(r.maxDrift);
+
+      const dot = document.getElementById('driftDot');
+      const txt = document.getElementById('driftText');
+      if (r.maxDrift > 0.05) {
+        dot.className = 'w-2.5 h-2.5 rounded-full bg-rose-500';
+        txt.textContent = `Accounting drift detected (max ₹${r.maxDrift.toFixed(2)}). Click "Reconcile Equity" to rewrite Sheet cumulative equity.`;
+      } else {
+        dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400';
+        txt.textContent = `Equity reconciled within ₹0.05 across ${r.count} trades.`;
+      }
+
+      document.getElementById('assetTableBody').innerHTML = r.assets.map(a => `
+        <tr class="hover:bg-[#141b27]">
+          <td class="py-2.5 px-4 font-bold text-white">${a.sym}</td>
+          <td class="py-2.5 px-4 font-mono">${a.count}</td>
+          <td class="py-2.5 px-4 font-mono">${a.count ? ((a.wins / a.count) * 100).toFixed(1) : '0.0'}%</td>
+          <td class="py-2.5 px-4 font-mono text-emerald-400">${fmtInr(a.gross)}</td>
+          <td class="py-2.5 px-4 font-mono text-rose-400">−${fmtInr(a.fees).replace(/^−/, '')}</td>
+          <td class="py-2.5 px-4 font-mono font-bold ${a.net >= 0 ? 'text-[#d0ff00]' : 'text-rose-400'}">${fmtInr(a.net)}</td>
+          <td class="py-2.5 px-4 font-mono ${a.net / Math.max(1, a.count) >= 0 ? 'text-zinc-200' : 'text-rose-300'}">${fmtInr(a.net / Math.max(1, a.count))}</td>
+        </tr>
+      `).join('') || '<tr><td colspan="7" class="py-4 px-4 text-center text-zinc-500">No trades yet.</td></tr>';
+
+      const q = (document.getElementById('filterInput').value || '').trim().toUpperCase();
+      const filtered = r.rows.filter(t => !q || String(t.symbol || '').toUpperCase().includes(q)).slice(-100).reverse();
+      document.getElementById('tradesTableBody').innerHTML = filtered.map(t => `
+        <tr class="hover:bg-[#141b27]">
+          <td class="py-2 px-4 font-mono text-zinc-400">${t.timestamp ? new Date(t.timestamp).toLocaleString() : '--'}</td>
+          <td class="py-2 px-4 font-bold text-white">${t.symbol}</td>
+          <td class="py-2 px-4">${t.outcome || '--'}</td>
+          <td class="py-2 px-4 font-mono text-emerald-400">${fmtInr(t.gross)}</td>
+          <td class="py-2 px-4 font-mono text-rose-400">−${fmtInr(t.fees).replace(/^−/, '')}</td>
+          <td class="py-2 px-4 font-mono font-bold ${t.net >= 0 ? 'text-[#d0ff00]' : 'text-rose-400'}">${fmtInr(t.net)}</td>
+          <td class="py-2 px-4 font-mono text-zinc-400">${t.loggedEq == null ? '--' : fmtInr(t.loggedEq)}</td>
+          <td class="py-2 px-4 font-mono text-[#38bdf8]">${fmtInr(t.expectedEq)}</td>
+          <td class="py-2 px-4 font-mono ${Math.abs(t.drift) > 0.05 ? 'text-rose-400 font-bold' : 'text-zinc-500'}">${fmtInr(t.drift)}</td>
+        </tr>
+      `).join('') || '<tr><td colspan="9" class="py-4 px-4 text-center text-zinc-500">No matching trades.</td></tr>';
+
+      drawEquityCanvas(r);
+    }
+
+    function drawEquityCanvas(r) {
+      const canvas = document.getElementById('equityCanvas');
+      const rect = canvas.parentElement.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = rect.width * dpr; canvas.height = rect.height * dpr;
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.fillStyle = '#0a0d12'; ctx.fillRect(0, 0, rect.width, rect.height);
+
+      const pts = r.rows.slice(-120);
+      if (!pts.length) return;
+      const vals = pts.flatMap(p => [p.expectedEq, p.loggedEq ?? p.expectedEq]);
+      const minV = Math.min(...vals), maxV = Math.max(...vals), span = Math.max(maxV - minV, 1);
+      const pad = 22, w = rect.width - pad * 2, h = rect.height - pad * 2;
+      const y = (v) => pad + ((maxV - v) / span) * h;
+      const x = (i) => pad + (i / Math.max(1, pts.length - 1)) * w;
+
+      const plot = (getter, color) => {
+        ctx.strokeStyle = color; ctx.lineWidth = 2; ctx.beginPath();
+        pts.forEach((p, i) => { const py = y(getter(p)); i === 0 ? ctx.moveTo(x(i), py) : ctx.lineTo(x(i), py); });
+        ctx.stroke();
+      };
+      plot(p => p.loggedEq ?? p.expectedEq, '#38bdf8');
+      plot(p => p.expectedEq, '#d0ff00');
+    }
+
+    async function loadPortfolio() {
+      try {
+        const res = await fetch(`${gasUrl}?action=portfolio_state`);
+        const d = await res.json();
+        if (d && d.ok) {
+          portfolioData = d;
+          renderAll();
+          return;
+        }
+      } catch (e) {}
+
+      // Local fallback from index.html's saved v3.4 ledger if endpoint isn't updated yet
+      const localLedger = JSON.parse(localStorage.getItem('qp_v34_ledger') || '[]');
+      portfolioData = {
+        startingCapital: 100000,
+        cashIn: 100000,
+        cashOut: 0,
+        trades: localLedger
+          .filter(x => x.outcome && x.outcome !== 'PENDING')
+          .reverse()
+          .map(x => ({
+            timestamp: x.timestamp,
+            symbol: x.symbol,
+            outcome: x.outcome,
+            grossPnl: Number(x.netPaperPnl || 0) + 5,
+            fees: 5,
+            netPnl: Number(x.netPaperPnl || 0),
+            loggedEquity: null
+          }))
+      };
+      renderAll();
+    }
+
+    document.getElementById('refreshBtn').addEventListener('click', loadPortfolio);
+    document.getElementById('filterInput').addEventListener('input', renderAll);
+
+    document.getElementById('reconcileBtn').addEventListener('click', async () => {
+      try {
+        const res = await fetch(gasUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'reconcile_portfolio', startingCapital: portfolioData.startingCapital || 100000 })
+        });
+        const d = await res.json();
+        if (d && d.ok) { await loadPortfolio(); alert(`Reconciled. Max drift fixed: ₹${Number(d.maxDrift || 0).toFixed(2)}`); }
+      } catch (e) { alert('Could not reconcile via Sheet — verify Code.gs deployment.'); }
+    });
+
+    document.getElementById('fundForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const direction = document.getElementById('fundDir').value;
+      const amountInr = Number(document.getElementById('fundAmt').value || 0);
+      if (amountInr <= 0) return;
+      await fetch(gasUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ action: 'fund_capital', txId: 'PF_' + Date.now(), direction, category: 'PORTFOLIO_ADJUST', symbol: 'CASH', amountInr, note: 'portfolio.html adjustment' })
+      });
+      await loadPortfolio();
+    });
+
+    document.getElementById('exportCsvBtn').addEventListener('click', () => {
+      const r = computeReconciliation(portfolioData);
+      const header = 'timestamp,symbol,outcome,gross_pnl,fees,net_pnl,logged_equity,reconciled_equity,drift';
+      const lines = r.rows.map(t => [t.timestamp, t.symbol, t.outcome, t.gross, t.fees, t.net, t.loggedEq ?? '', t.expectedEq, t.drift].join(','));
+      const blob = new Blob([[header, ...lines].join('\n')], { type: 'text/csv;charset=utf-8' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'quantpulse_paper_portfolio_reconciled.csv';
+      a.click();
+    });
+
+    window.addEventListener('resize', renderAll);
+    window.onload = loadPortfolio;
+  </script>
+</body>
+</html>
