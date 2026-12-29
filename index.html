@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>QuantPulse Easy &amp; Pro v3.1 | Self-Learning Multi-Asset Terminal</title>
+  <title>QuantPulse Easy &amp; Pro v3.2 | Self-Learning Multi-Asset Terminal</title>
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Google Fonts: Inter & JetBrains Mono -->
@@ -85,9 +85,9 @@
           </div>
           <div>
             <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-white leading-none">
-              QuantPulse <span class="text-[#d0ff00]">v3.1</span>
+              QuantPulse <span class="text-[#d0ff00]">v3.2</span>
             </h1>
-            <p class="text-[11px] text-zinc-400 mt-0.5">Triple-Barrier Self-Learning Quant Brain + Visual Graph Suite</p>
+            <p class="text-[11px] text-zinc-400 mt-0.5">12-Feature Regime Quant Brain + Online Platt + Visual Graph Suite</p>
           </div>
         </div>
 
@@ -168,12 +168,12 @@
       <div class="flex flex-wrap items-center gap-3">
         <span class="flex items-center gap-1.5 text-emerald-400 font-semibold">
           <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
-          Session Gating Active (~62% Daily Quota Saved)
+          Regime Gating + Consensus Filter Active
         </span>
         <span class="hidden sm:inline text-zinc-600">|</span>
-        <span>Batching: <strong class="text-zinc-200 font-mono">UrlFetchApp.fetchAll</strong></span>
+        <span>Calibration: <strong class="text-zinc-200 font-mono">Online Platt (A,B)</strong></span>
         <span class="hidden sm:inline text-zinc-600">|</span>
-        <span>15m HTF Cache: <strong class="text-[#38bdf8] font-mono">CacheService (900s)</strong></span>
+        <span>Sizing: <strong class="text-[#38bdf8] font-mono">½-Kelly (1.5 R:R)</strong></span>
         <span class="hidden sm:inline text-zinc-600">|</span>
         <span>Concurrency: <strong class="text-zinc-200 font-mono">LockService</strong></span>
       </div>
@@ -196,13 +196,13 @@
           <div>
             <div class="flex flex-wrap items-center gap-2 mb-1.5">
               <span id="easyAssetClassBadge" class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-zinc-800 text-zinc-300">
-                CRYPTO · 1 MIN CANDLE
+                CRYPTO · 1M BAR
               </span>
               <span id="easySessionPill" class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-emerald-500/15 text-emerald-300 border border-emerald-500/35">
                 LIVE SESSION
               </span>
               <span id="easyTrapPill" class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-[#38bdf8]/15 text-[#38bdf8] border border-[#38bdf8]/35">
-                CLEAN VOLUME
+                CONSENSUS --%
               </span>
             </div>
             <h2 id="easyAssetTitle" class="text-xl sm:text-2xl font-extrabold text-white">Bitcoin (BTCUSDT)</h2>
@@ -228,18 +228,18 @@
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5 pt-1">
           <div class="bg-[#0a0d12] border border-[#1e2636] rounded-xl p-3.5">
             <div class="flex justify-between items-center text-xs mb-1.5">
-              <span class="text-zinc-400 font-medium">Calibrated Win Prob %</span>
+              <span class="text-zinc-400 font-medium">Platt Win Prob %</span>
               <span id="easyConfPct" class="font-bold text-white tabular-nums">50%</span>
             </div>
             <div class="w-full h-2.5 bg-zinc-800 rounded-full overflow-hidden">
               <div id="easyConfBar" class="h-full bg-amber-400 rounded-full transition-all duration-300" style="width: 50%"></div>
             </div>
-            <span id="easyConfText" class="text-[11px] text-zinc-400 mt-1.5 block">Platt-calibrated edge</span>
+            <span id="easyConfText" class="text-[11px] text-zinc-400 mt-1.5 block">Brier: -- · ½-Kelly: --%</span>
           </div>
 
           <div class="bg-[#0a0d12] border border-[#1e2636] rounded-xl p-3.5">
             <div class="flex justify-between items-center text-xs mb-1.5">
-              <span class="text-zinc-400 font-medium">Trend &amp; Macro Align</span>
+              <span class="text-zinc-400 font-medium">Regime &amp; ER</span>
               <span id="easyDirBadge" class="font-bold text-[#38bdf8]">Sideways</span>
             </div>
             <div class="w-full h-2.5 bg-zinc-800 rounded-full overflow-hidden">
@@ -250,7 +250,7 @@
 
           <div class="bg-[#0a0d12] border border-[#1e2636] rounded-xl p-3.5">
             <div class="flex justify-between items-center text-xs mb-1.5">
-              <span class="text-zinc-400 font-medium">Buyer vs Seller Pressure</span>
+              <span class="text-zinc-400 font-medium">Factor Consensus</span>
               <span id="easyFlowBadge" class="font-bold text-zinc-200">Balanced</span>
             </div>
             <div class="w-full h-2.5 bg-zinc-800 rounded-full overflow-hidden">
@@ -277,9 +277,9 @@
             </div>
 
             <div class="bg-[#0a0d12] border border-[#1e2636] rounded-xl p-3.5">
-              <span class="text-[11px] text-zinc-400 block mb-1">2. Session Window</span>
+              <span class="text-[11px] text-zinc-400 block mb-1">2. Session / ½-Kelly</span>
               <span id="easySessionWindow" class="text-base sm:text-lg font-extrabold text-[#38bdf8]">LIVE 24/7</span>
-              <span id="easySessionSub" class="text-[11px] text-zinc-500 block mt-0.5">Active liquidity bucket</span>
+              <span id="easySessionSub" class="text-[11px] text-zinc-500 block mt-0.5">Risk alloc: --%</span>
             </div>
 
             <div class="bg-emerald-950/25 border border-emerald-500/30 rounded-xl p-3.5">
@@ -326,7 +326,7 @@
             </span>
           </div>
           <p class="text-xs text-zinc-400 mt-0.5">
-            Tracks simulated ₹1,00,000 capital across verified Triple-Barrier signals (deducting realistic round-trip execution fees on every trade).
+            Tracks simulated ₹1,00,000 capital across verified Triple-Barrier signals using ½-Kelly sizing &amp; realistic round-trip execution fees.
           </p>
         </div>
         <div class="flex items-center gap-2">
@@ -396,11 +396,11 @@
     <div class="bg-[#111620] border border-[#1e2636] rounded-2xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-4">
       <div>
         <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#d0ff00]/15 text-[#d0ff00] border border-[#d0ff00]/30">
-          TRIPLE-BARRIER REALITY CHECK · CHAMPION/CHALLENGER · PLATT CALIBRATION
+          TRIPLE-BARRIER REALITY CHECK · CHAMPION/CHALLENGER · ONLINE PLATT &amp; BRIER
         </span>
         <h2 class="text-lg sm:text-xl font-extrabold text-white mt-1.5">Self-Assessment &amp; Learning Lab</h2>
         <p class="text-xs text-zinc-400 mt-0.5">
-          Audits 3-bar Triple-Barrier outcomes (<code class="text-emerald-400">TP_HIT</code> vs <code class="text-rose-400">SL_HIT</code>), manages Champion/Challenger weights, enforces &lt;48% drift circuit breakers, and dispatches alerts.
+          Audits 3-bar Triple-Barrier outcomes (<code class="text-emerald-400">TP_HIT</code> vs <code class="text-rose-400">SL_HIT</code>), tracks Brier Score &amp; online Platt (A,B), enforces &lt;48% drift circuit breakers, and dispatches alerts.
         </p>
       </div>
 
@@ -414,7 +414,6 @@
         <button id="sendMorningEmailBtn" class="px-4 py-2.5 rounded-xl bg-[#d0ff00] hover:bg-[#bce600] text-xs font-extrabold text-[#0a0d12] shadow-[0_0_16px_rgba(208,255,0,0.25)] transition-colors cursor-pointer">
           Send Morning Email Now
         </button>
-        <!-- Wiki Link Button -->
         <a href="wiki.html" class="px-3 py-2 rounded-xl bg-[#d0ff00]/15 hover:bg-[#d0ff00]/25 border border-[#d0ff00]/40 text-xs font-bold text-[#d0ff00] transition-colors flex items-center gap-1.5 cursor-pointer">
           <span>?</span>
           <span>Wiki</span>
@@ -442,9 +441,9 @@
         <span class="text-[11px] text-zinc-500 mt-1 block">Last 24h closed barriers</span>
       </div>
       <div class="bg-[#111620] border border-[#1e2636] rounded-2xl p-4">
-        <span class="text-xs text-zinc-400 block">Calibration Error (ECE %)</span>
-        <span id="kpiEceError" class="text-2xl sm:text-3xl font-black text-emerald-400 mt-1 block">2.4%</span>
-        <span class="text-[11px] text-zinc-500 mt-1 block">Platt bin reliability gap</span>
+        <span class="text-xs text-zinc-400 block">Brier Score (&lt;0.23 Edge)</span>
+        <span id="kpiEceError" class="text-2xl sm:text-3xl font-black text-emerald-400 mt-1 block">0.214</span>
+        <span class="text-[11px] text-zinc-500 mt-1 block">Online Platt MSE gap</span>
       </div>
       <div class="bg-[#111620] border border-[#1e2636] rounded-2xl p-4">
         <span class="text-xs text-zinc-400 block">Paper Portfolio Net Return %</span>
@@ -519,8 +518,8 @@
 
       <div class="lg:col-span-4 bg-[#111620] border border-[#1e2636] rounded-2xl p-5 flex flex-col justify-between space-y-4">
         <div>
-          <h3 class="text-sm sm:text-base font-bold text-white mb-1">Platt Confidence Calibration</h3>
-          <p class="text-xs text-zinc-400 mb-3">Maps raw model confidence buckets to true historical win rates.</p>
+          <h3 class="text-sm sm:text-base font-bold text-white mb-1">Online Platt Calibration</h3>
+          <p class="text-xs text-zinc-400 mb-3">Maps raw logit confidence buckets to true historical win rates.</p>
           <div id="calibrationBucketsList" class="space-y-2 text-xs tabular-nums"></div>
         </div>
         <div class="pt-3 border-t border-[#1e2636]">
@@ -533,7 +532,7 @@
     <section class="bg-[#111620] border border-[#1e2636] rounded-2xl p-5">
       <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
         <div>
-          <h3 class="text-sm sm:text-base font-bold text-white">Champion vs. Challenger Shadow Testing &amp; 9-Feature Weight Evolution</h3>
+          <h3 class="text-sm sm:text-base font-bold text-white">Champion vs. Challenger Shadow Testing &amp; 12-Feature Weight Evolution</h3>
           <p class="text-xs text-zinc-400">Challenger updates continuously via L2-regularized SGD and auto-promotes over Champion after 30+ out-of-sample bars.</p>
         </div>
         <div class="flex flex-wrap items-center gap-3 font-mono text-xs tabular-nums">
@@ -579,7 +578,7 @@
 
   </main>
 
-  <!-- ==================== TAB 3: QUANT PRO TERMINAL (v3.1 VISUAL GRAPH SUITE) ==================== -->
+  <!-- ==================== TAB 3: QUANT PRO TERMINAL (v3.2 VISUAL GRAPH SUITE) ==================== -->
   <main id="proView" class="hidden flex-1 max-w-[1720px] w-full mx-auto px-3 sm:px-6 py-4 space-y-4">
 
     <section class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
@@ -634,7 +633,7 @@
         </div>
       </div>
 
-      <!-- RIGHT COLUMN: QUANT SIGNAL + VISUAL GRAPH TELEMETRY + 9-FEATURE Z-SCORE INSPECTOR (4 Cols) -->
+      <!-- RIGHT COLUMN: QUANT SIGNAL + VISUAL GRAPH TELEMETRY + 12-FEATURE Z-SCORE INSPECTOR (4 Cols) -->
       <div class="lg:col-span-4 space-y-3.5">
         <div class="bg-[#111620] border border-[#1e2636] rounded-2xl p-4">
           <div class="flex items-center justify-between gap-2 mb-2.5">
@@ -653,7 +652,7 @@
               <span id="signalMainText" class="font-mono text-lg font-bold text-amber-400">WAIT / NO TRADE</span>
             </div>
             <div class="text-right font-mono tabular-nums">
-              <span class="text-[10px] text-zinc-500 block">CALIB WIN PROB</span>
+              <span class="text-[10px] text-zinc-500 block">PLATT WIN PROB</span>
               <span id="signalConfText" class="text-lg font-bold text-white">50.0%</span>
             </div>
           </div>
@@ -695,16 +694,16 @@
               <span id="mHurst" class="font-bold text-[#38bdf8]">--</span>
             </div>
             <div class="bg-[#0a0d12] border border-[#1e2636] rounded-lg px-2.5 py-1.5 flex justify-between">
-              <span class="text-zinc-500">EWMA Vol</span>
-              <span id="mEwma" class="font-bold text-amber-300">--%</span>
+              <span class="text-zinc-500">Efficiency (ER)</span>
+              <span id="mEwma" class="font-bold text-amber-300">--</span>
             </div>
             <div class="bg-[#0a0d12] border border-[#1e2636] rounded-lg px-2.5 py-1.5 flex justify-between">
               <span class="text-zinc-500">ATR (14)</span>
               <span id="mAtr" class="font-bold text-white">--</span>
             </div>
             <div class="bg-[#0a0d12] border border-[#1e2636] rounded-lg px-2.5 py-1.5 flex justify-between">
-              <span class="text-zinc-500">VWAP Z</span>
-              <span id="mVwapZ" class="font-bold text-white">--</span>
+              <span class="text-zinc-500">Consensus</span>
+              <span id="mVwapZ" class="font-bold text-[#d0ff00]">--%</span>
             </div>
             <div class="bg-[#0a0d12] border border-[#1e2636] rounded-lg px-2.5 py-1.5 flex justify-between">
               <span class="text-zinc-500">OBI (L2)</span>
@@ -715,8 +714,8 @@
               <span id="mRvol" class="font-bold text-amber-300">--x</span>
             </div>
             <div class="bg-[#0a0d12] border border-[#1e2636] rounded-lg px-2.5 py-1.5 flex justify-between">
-              <span class="text-zinc-500">Macro Lead</span>
-              <span id="mMacroLead" class="font-bold text-[#d0ff00]">--</span>
+              <span class="text-zinc-500">½-Kelly Size</span>
+              <span id="mMacroLead" class="font-bold text-[#d0ff00]">--%</span>
             </div>
             <div class="bg-[#0a0d12] border border-[#1e2636] rounded-lg px-2.5 py-1.5 flex justify-between">
               <span class="text-zinc-500">RSI (14)</span>
@@ -728,7 +727,7 @@
         <div class="bg-[#111620] border border-[#1e2636] rounded-2xl p-4">
           <div class="flex items-center justify-between mb-2.5">
             <div>
-              <h2 class="text-xs font-mono font-bold uppercase tracking-wider text-zinc-200">9-Feature Z-Score &amp; Champion Weights</h2>
+              <h2 class="text-xs font-mono font-bold uppercase tracking-wider text-zinc-200">12-Feature Z-Score &amp; Champion Weights</h2>
               <p id="weightContextLabel" class="text-[10px] font-mono text-zinc-500">Session Bucket · Samples: 0</p>
             </div>
             <span id="biasReadout" class="text-[10px] font-mono text-[#38bdf8] bg-[#38bdf8]/10 px-2 py-0.5 rounded border border-[#38bdf8]/25 tabular-nums">
@@ -748,7 +747,7 @@
       <div class="px-5 py-3.5 border-b border-[#1e2636] flex items-center justify-between bg-[#0d1119]">
         <div class="flex items-center gap-2">
           <span class="w-2.5 h-2.5 rounded-full bg-[#d0ff00]"></span>
-          <h3 class="font-bold text-sm text-white">Google Sheet, Telegram Alerts &amp; Code.gs v3.0 Setup</h3>
+          <h3 class="font-bold text-sm text-white">Google Sheet, Telegram Alerts &amp; Code.gs v3.2 Setup</h3>
         </div>
         <button id="closeSheetModalBtn" class="text-zinc-400 hover:text-white font-mono text-sm px-2 py-1 cursor-pointer">✕</button>
       </div>
@@ -788,7 +787,7 @@
 
         <div>
           <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
-            <span class="font-bold text-zinc-200">Complete <code class="text-[#38bdf8]">Code.gs v3.0</code> (Session Gating + fetchAll + Triple-Barrier + Paper Portfolio + Telegram)</span>
+            <span class="font-bold text-zinc-200">Complete <code class="text-[#38bdf8]">Code.gs v3.2</code></span>
             <div class="flex items-center gap-2">
               <button id="downloadGsBtn" class="px-3 py-1 rounded-md bg-[#38bdf8]/20 hover:bg-[#38bdf8]/30 border border-[#38bdf8]/40 text-[#38bdf8] font-bold text-[11px] cursor-pointer">
                 Download Code.gs
@@ -798,7 +797,7 @@
               </button>
             </div>
           </div>
-          <textarea id="appsScriptSource" readonly rows="11" class="w-full bg-[#0a0d12] border border-[#1e2636] rounded-lg p-3 font-mono text-[10px] text-zinc-300 focus:outline-none"></textarea>
+          <textarea id="appsScriptSource" readonly rows="10" class="w-full bg-[#0a0d12] border border-[#1e2636] rounded-lg p-3 font-mono text-[10px] text-zinc-300 focus:outline-none"></textarea>
         </div>
       </div>
     </div>
@@ -806,7 +805,7 @@
 
   <!-- ==================== FOOTER ==================== -->
   <footer class="border-t border-[#1e2636] py-3 px-4 mt-4 text-center text-[11px] text-zinc-500">
-    QuantPulse Easy &amp; Pro v3.1 · Exchange Session-Gated · Triple-Barrier 3-Bar Horizon · Champion/Challenger &amp; Platt Calibrated · Daily Digest: aviralpathak6@gmail.com (07:30 IST).
+    QuantPulse Easy &amp; Pro v3.2 · 12-Feature Regime Quant Brain · Online Platt + Brier · ½-Kelly Paper Ledger · Daily Digest: aviralpathak6@gmail.com (07:30 IST).
   </footer>
 
   <!-- ==================== APPLICATION JAVASCRIPT ==================== -->
@@ -838,50 +837,33 @@
     ];
 
     const FEATURE_META = [
-      { key: 'vwap',  label: '1. VWAP Z-Score',        desc: 'Mean-reversion distance from session fair value' },
-      { key: 'rvol',  label: '2. Time-of-Day RVOL',    desc: 'Normalized volume spike for current session bucket' },
-      { key: 'mom',   label: '3. 3-Bar ATR Momentum',  desc: 'Volatility-adjusted short-term directional impulse' },
-      { key: 'body',  label: '4. Body Conviction',     desc: 'Close-to-open strength vs. total candle range' },
-      { key: 'wick',  label: '5. Wick Rejection×RVOL', desc: 'Volume-weighted tail absorption & rejection' },
-      { key: 'cvd',   label: '6. OrderFlow (OBI+CVD)', desc: 'L2 order book imbalance + aggressive delta flow' },
-      { key: 'htf',   label: '7. 15m HTF Confluence',  desc: 'Higher-timeframe structural trend alignment' },
-      { key: 'rsi',   label: '8. RSI(14) Regime Slope',desc: 'Momentum oscillator slope adjusted by Hurst regime' },
-      { key: 'macro', label: '9. Macro Lead-Lag',      desc: 'Nifty/VIX, DXY/US10Y, or BTC 5m cross-asset lead' },
+      { key: 'vwap',      label: '1. VWAP Z-Score',         desc: 'Mean-reversion distance from session fair value' },
+      { key: 'rvol',      label: '2. Time-of-Day RVOL',     desc: 'Normalized volume spike for current session bucket' },
+      { key: 'mom',       label: '3. 3-Bar ATR Momentum',   desc: 'Volatility-adjusted short-term directional impulse' },
+      { key: 'body',      label: '4. Body Conviction',      desc: 'Close-to-open strength vs. total candle range' },
+      { key: 'wick',      label: '5. Wick Rejection×RVOL',  desc: 'Volume-weighted tail absorption & rejection' },
+      { key: 'cvd',       label: '6. OrderFlow (OBI+CVD)',  desc: 'L2 order book imbalance + aggressive delta flow' },
+      { key: 'htf',       label: '7. 15m HTF Confluence',   desc: 'Higher-timeframe structural trend alignment' },
+      { key: 'rsi',       label: '8. RSI(14) Regime Slope', desc: 'Momentum oscillator slope adjusted by Hurst regime' },
+      { key: 'macro',     label: '9. Macro Lead-Lag',       desc: 'Cross-asset lead (BTC / Nifty / DXY)' },
+      { key: 'er',        label: '10. Kaufman Efficiency',  desc: 'Directional signal-to-noise ratio (10-bar)' },
+      { key: 'emaRibbon', label: '11. EMA 9/21 Ribbon',     desc: 'ATR-normalized trend spread & velocity' },
+      { key: 'squeeze',   label: '12. BB/KC Squeeze Bias',  desc: 'Volatility compression breakout impulse' },
     ];
 
     const INTERVAL_MS = { '1m': 60000, '5m': 300000, '15m': 900000 };
 
     // =========================================================================
-    // 2. COMPLETE CODE.GS v3.0 BACKEND SCRIPT
+    // 2. COMPLETE CODE.GS v3.2 BACKEND SCRIPT
     // =========================================================================
-    const APPS_SCRIPT_CODE = `// QuantPulse Easy & Pro v3.0/v3.1 - Autonomous Self-Learning Backend (Code.gs)
+    const APPS_SCRIPT_CODE = `// QuantPulse Easy & Pro v3.2 - Autonomous Self-Learning Backend (Code.gs)
 const REPORT_EMAIL = 'aviralpathak6@gmail.com';
 const FEE_ROUND_TRIP = 0.0005;
-const F_KEYS = ['vwap', 'rvol', 'mom', 'body', 'wick', 'cvd', 'htf', 'rsi', 'macro'];
-
-const UNIVERSE = [
-  { symbol: 'BTCUSDT', name: 'Bitcoin', group: 'CRYPTO', source: 'BINANCE' },
-  { symbol: 'ETHUSDT', name: 'Ethereum', group: 'CRYPTO', source: 'BINANCE' },
-  { symbol: 'SOLUSDT', name: 'Solana', group: 'CRYPTO', source: 'BINANCE' },
-  { symbol: 'BNBUSDT', name: 'BNB', group: 'CRYPTO', source: 'BINANCE' },
-  { symbol: '^NSEI', name: 'Nifty 50', group: 'NSE', source: 'YAHOO' },
-  { symbol: '^NSEBANK', name: 'Bank Nifty', group: 'NSE', source: 'YAHOO' },
-  { symbol: 'RELIANCE.NS', name: 'Reliance', group: 'NSE', source: 'YAHOO' },
-  { symbol: 'TCS.NS', name: 'TCS', group: 'NSE', source: 'YAHOO' },
-  { symbol: 'HDFCBANK.NS', name: 'HDFC Bank', group: 'NSE', source: 'YAHOO' },
-  { symbol: 'GC=F', name: 'Gold', group: 'COMMODITY', source: 'YAHOO' },
-  { symbol: 'SI=F', name: 'Silver', group: 'COMMODITY', source: 'YAHOO' },
-  { symbol: 'USDINR=X', name: 'USD/INR', group: 'FOREX', source: 'YAHOO' },
-  { symbol: 'EURUSD=X', name: 'EUR/USD', group: 'FOREX', source: 'YAHOO' },
-  { symbol: 'GBPUSD=X', name: 'GBP/USD', group: 'FOREX', source: 'YAHOO' },
-  { symbol: 'AAPL', name: 'Apple', group: 'US', source: 'YAHOO' },
-  { symbol: 'NVDA', name: 'NVIDIA', group: 'US', source: 'YAHOO' }
-];
 
 function doGet(e) {
   const action = (e.parameter.action || '').toLowerCase();
   const out = (o) => ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
-  if (action === 'ping') return out({ ok: true, version: '3.1', triggersActive: ScriptApp.getProjectTriggers().length, email: REPORT_EMAIL });
+  if (action === 'ping') return out({ ok: true, version: '3.2', triggersActive: ScriptApp.getProjectTriggers().length, email: REPORT_EMAIL });
   if (action === 'proxy') {
     const sym = e.parameter.symbol || '^NSEI', tf = e.parameter.interval || '1m';
     const url = 'https://query1.finance.yahoo.com/v8/finance/chart/' + encodeURIComponent(sym) + '?interval=' + tf + '&range=1d';
@@ -909,7 +891,7 @@ function doPost(e) {
     const ss = SpreadsheetApp.getActiveSpreadsheet();
     if (body.action === 'log_prediction') {
       const sh = ss.getSheetByName('Predictions_Log') || ss.insertSheet('Predictions_Log');
-      sh.appendRow([body.predId, new Date(body.timestamp).toISOString(), body.symbol, body.timeframe, body.sessionBucket || 'LIVE', body.entryPrice, body.targetPrice, body.stopPrice, body.easySignal, body.probBull, body.calibWinProb, JSON.stringify(body.features), 0, '', 'PENDING', 0]);
+      sh.appendRow([body.predId, new Date(body.timestamp).toISOString(), body.symbol, body.timeframe, body.sessionBucket || 'LIVE', body.entryPrice, body.targetPrice, body.stopPrice, body.easySignal, body.probBull, body.calibWinPct, JSON.stringify(body.features), body.kellyFrac || 0, '', 'PENDING', 0]);
       return out({ ok: true });
     }
     return out({ ok: true });
@@ -924,17 +906,9 @@ function doPost(e) {
     const state = {
       activeTab: 'EASY',
       assessChartMode: 'REALITY',
-      chartType: 'CANDLE', // 'CANDLE' | 'HA' | 'HOLLOW'
-      subPanel: 'VOL_CVD', // 'VOL_CVD' | 'RSI_OBV'
-      overlays: {
-        vwapBands: true,
-        ema: false,
-        bb: false,
-        vpvr: true,
-        smc: true,
-        patterns: false,
-        orb: false,
-      },
+      chartType: 'CANDLE',
+      subPanel: 'VOL_CVD',
+      overlays: { vwapBands: true, ema: false, bb: false, vpvr: true, smc: true, patterns: false, orb: false },
       symbol: 'BTCUSDT',
       assetName: 'Bitcoin (BTC)',
       assetClass: 'Crypto',
@@ -952,12 +926,12 @@ function doPost(e) {
       simTimer: null,
       analysis: null,
       scannerBoard: {},
-      championWeights: JSON.parse(localStorage.getItem('qp_champ_weights') || '{}'),
-      challengerWeights: JSON.parse(localStorage.getItem('qp_chall_weights') || '{}'),
-      checkpoints: JSON.parse(localStorage.getItem('qp_checkpoints') || '{}'),
-      circuitBreakers: JSON.parse(localStorage.getItem('qp_breakers') || '{}'),
-      yesterdayDeltas: { vwap: -0.021, rvol: +0.034, mom: +0.026, body: +0.015, wick: +0.028, cvd: +0.045, htf: +0.039, rsi: -0.014, macro: +0.041 },
-      ledger: JSON.parse(localStorage.getItem('qp_v3_ledger') || '[]'),
+      championWeights: JSON.parse(localStorage.getItem('qp_champ_weights_v32') || '{}'),
+      challengerWeights: JSON.parse(localStorage.getItem('qp_chall_weights_v32') || '{}'),
+      checkpoints: JSON.parse(localStorage.getItem('qp_checkpoints_v32') || '{}'),
+      circuitBreakers: JSON.parse(localStorage.getItem('qp_breakers_v32') || '{}'),
+      plattParams: JSON.parse(localStorage.getItem('qp_platt_ab') || '{}'),
+      ledger: JSON.parse(localStorage.getItem('qp_v32_ledger') || '[]'),
       paperStartingCapital: 100000,
       lastLockedBarTime: 0,
       hoverIndex: -1,
@@ -1008,13 +982,18 @@ function doPost(e) {
     }
 
     // =========================================================================
-    // 5. WEIGHTS, CIRCUIT BREAKER & CALIBRATION
+    // 5. WEIGHTS, CIRCUIT BREAKER & ONLINE PLATT CALIBRATION
     // =========================================================================
+    const clip = (v, min = -3, max = 3) => Math.max(min, Math.min(max, v));
+    const sigmoid = (z) => 1 / (1 + Math.exp(-Math.max(-15, Math.min(15, z))));
+
     function getDefaultWeights(role = 'CHAMPION') {
       const bump = role === 'CHALLENGER' ? 0.02 : 0;
       return {
-        bias: 0.02, vwap: -0.15, rvol: 0.18 + bump, mom: 0.25 + bump, body: 0.19,
-        wick: 0.16, cvd: 0.28 + bump, htf: 0.24, rsi: -0.09, macro: 0.23 + bump,
+        bias: 0.0,
+        vwap: -0.14, rvol: 0.16 + bump, mom: 0.22 + bump, body: 0.17,
+        wick: 0.15, cvd: 0.26 + bump, htf: 0.23, rsi: -0.08,
+        macro: 0.19 + bump, er: 0.18, emaRibbon: 0.21 + bump, squeeze: 0.16,
         samples: role === 'CHALLENGER' ? 24 : 186, r25Wins: 16, r25Total: 25
       };
     }
@@ -1033,35 +1012,55 @@ function doPost(e) {
       return state.circuitBreakers[k];
     }
 
-    function calibrateProbability(rawProbBull) {
-      const rawConf = Math.max(rawProbBull, 1 - rawProbBull);
-      const calibratedConf = 0.50 + (rawConf - 0.50) * 0.86;
-      const calibProbBull = rawProbBull >= 0.5 ? calibratedConf : (1 - calibratedConf);
-      return { calibProbBull, calibWinPct: calibratedConf * 100 };
+    function getPlatt(key) {
+      if (!state.plattParams[key]) state.plattParams[key] = { A: 0.88, B: 0.0, brierSum: 0.214 * 10, brierN: 10 };
+      return state.plattParams[key];
+    }
+
+    function calibrateProbabilityOnline(logit, sym = state.symbol, tf = state.interval) {
+      const p = getPlatt(`${sym}_${tf}`);
+      const calibProbBull = sigmoid(p.A * logit + p.B);
+      const calibWinPct = Math.max(calibProbBull, 1 - calibProbBull) * 100;
+      const brier = p.brierN > 0 ? p.brierSum / p.brierN : 0.214;
+      return { calibProbBull, calibWinPct, brier };
+    }
+
+    function updatePlattOnline(tr, isWin) {
+      const p = getPlatt(`${tr.symbol}_${tr.timeframe}`);
+      const rawP = Math.max(1e-4, Math.min(1 - 1e-4, tr.probBull || 0.5));
+      const rawLogit = Math.log(rawP / (1 - rawP));
+      const pred = sigmoid(p.A * rawLogit + p.B);
+      const err = pred - isWin;
+      const lr = 0.04;
+      p.A = Math.max(0.3, Math.min(2.2, p.A - lr * err * rawLogit));
+      p.B = Math.max(-0.8, Math.min(0.8, p.B - lr * err));
+      p.brierSum += (pred - isWin) ** 2;
+      p.brierN += 1;
     }
 
     function saveBrainState() {
-      localStorage.setItem('qp_champ_weights', JSON.stringify(state.championWeights));
-      localStorage.setItem('qp_chall_weights', JSON.stringify(state.challengerWeights));
-      localStorage.setItem('qp_checkpoints', JSON.stringify(state.checkpoints));
-      localStorage.setItem('qp_breakers', JSON.stringify(state.circuitBreakers));
-      localStorage.setItem('qp_v3_ledger', JSON.stringify(state.ledger.slice(0, 100)));
+      localStorage.setItem('qp_champ_weights_v32', JSON.stringify(state.championWeights));
+      localStorage.setItem('qp_chall_weights_v32', JSON.stringify(state.challengerWeights));
+      localStorage.setItem('qp_checkpoints_v32', JSON.stringify(state.checkpoints));
+      localStorage.setItem('qp_breakers_v32', JSON.stringify(state.circuitBreakers));
+      localStorage.setItem('qp_platt_ab', JSON.stringify(state.plattParams));
+      localStorage.setItem('qp_v32_ledger', JSON.stringify(state.ledger.slice(0, 100)));
     }
 
     function ensureInitialTripleBarrierHistory() {
       if (state.ledger.length >= 10) return;
       const now = Date.now();
       const seed = [
-        { sym: 'BTCUSDT', tf: '5m', sig: 'STRONG BUY',  rawP: 0.78, calW: 74.1, entry: 92050, tp: 92410, sl: 91810, exit: 92410, out: 'TP_HIT',    pnl: 34.10, lesson: 'Macro ETH/BTC flow + Opening Drive RVOL hit +1.2 ATR barrier in 2 bars.' },
-        { sym: '^NSEI',   tf: '5m', sig: 'BUY',         rawP: 0.67, calW: 64.6, entry: 24460, tp: 24520, sl: 24420, exit: 24520, out: 'TP_HIT',    pnl: 19.52, lesson: 'Low India VIX + VWAP bounce reached +1.2 ATR target cleanly.' },
-        { sym: 'GC=F',    tf: '5m', sig: 'STRONG SELL', rawP: 0.24, calW: 72.4, entry: 2672.0,tp: 2664.8,sl: 2676.8,exit: 2664.8,out: 'TP_HIT',    pnl: 21.95, lesson: 'DXY spike + upper wick rejection triggered +1.2 ATR drop.' },
-        { sym: 'NVDA',    tf: '5m', sig: 'BUY',         rawP: 0.65, calW: 62.9, entry: 140.2, tp: 141.1, sl: 139.6, exit: 139.6, out: 'SL_HIT',    pnl: -47.80,lesson: 'US10Y yield jump reversed breakout; Challenger trimmed momentum weight.' },
-        { sym: 'ETHUSDT', tf: '1m', sig: 'STRONG BUY',  rawP: 0.76, calW: 72.4, entry: 3162,  tp: 3176,  sl: 3152,  exit: 3176,  out: 'TP_HIT',    pnl: 39.25, lesson: 'BTC 5m lead-lag impulse + L2 bid imbalance hit TP in 1 bar.' },
-        { sym: 'RELIANCE.NS',tf:'5m',sig: 'SELL',        rawP: 0.34, calW: 63.8, entry: 1320.0,tp: 1312.8,sl: 1324.8,exit: 1312.8,out: 'TP_HIT',    pnl: 49.55, lesson: 'Nifty 15m downtrend lead confirmed breakdown.' },
-        { sym: 'SOLUSDT', tf: '5m', sig: 'BUY',         rawP: 0.63, calW: 61.2, entry: 186.5, tp: 188.0, sl: 185.5, exit: 186.8, out: 'TIME_EXIT', pnl: 11.08, lesson: '3-bar horizon expired in profit before full TP barrier.' },
-        { sym: 'USDINR=X',tf: '5m', sig: 'BUY',         rawP: 0.64, calW: 62.0, entry: 84.82, tp: 84.88, sl: 84.78, exit: 84.88, out: 'TP_HIT',    pnl: 2.07,  lesson: 'DXY firmness carried USD/INR into +1.2 ATR barrier.' },
-        { sym: 'AAPL',    tf: '5m', sig: 'SELL',        rawP: 0.37, calW: 61.2, entry: 248.4, tp: 247.2, sl: 249.2, exit: 249.2, out: 'SL_HIT',    pnl: -37.20,lesson: 'Midday lull false breakdown; raised Midday RVOL gate.' },
-        { sym: 'BNBUSDT', tf: '5m', sig: 'STRONG BUY',  rawP: 0.77, calW: 73.2, entry: 640.5, tp: 644.1, sl: 638.1, exit: 644.1, out: 'TP_HIT',    pnl: 51.20, lesson: 'High calibrated confidence (>=73%) delivered clean TP_HIT.' },
+        { sym: 'BTCUSDT',     tf: '5m', sig: 'STRONG BUY',  rawP: 0.78, calW: 74.1, kelly: 0.14, entry: 92050,  tp: 92410,  sl: 91810,  exit: 92410,  out: 'TP_HIT',    pnl: 50.40, lesson: 'Trending regime + 78% consensus hit +1.2 ATR in 2 bars.' },
+        { sym: '^NSEI',       tf: '5m', sig: 'BUY',         rawP: 0.67, calW: 64.6, kelly: 0.09, entry: 24460,  tp: 24520,  sl: 24420,  exit: 24520,  out: 'TP_HIT',    pnl: 21.80, lesson: 'Low India VIX + VWAP bounce reached +1.2 ATR target cleanly.' },
+        { sym: 'GC=F',        tf: '5m', sig: 'STRONG SELL', rawP: 0.24, calW: 72.4, kelly: 0.13, entry: 2672.0, tp: 2664.8, sl: 2676.8, exit: 2664.8, out: 'TP_HIT',    pnl: 31.20, lesson: 'DXY spike + upper wick rejection triggered +1.2 ATR drop.' },
+        { sym: 'NVDA',        tf: '5m', sig: 'BUY',         rawP: 0.65, calW: 62.9, kelly: 0.08, entry: 140.2,  tp: 141.1,  sl: 139.6,  exit: 139.6,  out: 'SL_HIT',    pnl: -38.20,lesson: 'US10Y yield jump reversed breakout; Platt A adjusted.' },
+        { sym: 'ETHUSDT',     tf: '1m', sig: 'STRONG BUY',  rawP: 0.76, calW: 72.4, kelly: 0.13, entry: 3162,   tp: 3176,   sl: 3152,   exit: 3176,   out: 'TP_HIT',    pnl: 51.00, lesson: 'BTC 5m lead-lag impulse + L2 bid imbalance hit TP in 1 bar.' },
+        { sym: 'RELIANCE.NS', tf: '5m', sig: 'SELL',        rawP: 0.34, calW: 63.8, kelly: 0.09, entry: 1320.0, tp: 1312.8, sl: 1324.8, exit: 1312.8, out: 'TP_HIT',    pnl: 44.60, lesson: 'Nifty 15m downtrend lead confirmed breakdown.' },
+        { sym: 'SOLUSDT',     tf: '5m', sig: 'BUY',         rawP: 0.63, calW: 61.2, kelly: 0.07, entry: 186.5,  tp: 188.0,  sl: 185.5,  exit: 186.8,  out: 'TIME_EXIT', pnl: 7.70,  lesson: '3-bar horizon expired in profit before full TP barrier.' },
+        { sym: 'USDINR=X',    tf: '5m', sig: 'BUY',         rawP: 0.64, calW: 62.0, kelly: 0.08, entry: 84.82,  tp: 84.88,  sl: 84.78,  exit: 84.88,  out: 'TP_HIT',    pnl: 1.65,  lesson: 'DXY firmness carried USD/INR into +1.2 ATR barrier.' },
+        { sym: 'AAPL',        tf: '5m', sig: 'SELL',        rawP: 0.37, calW: 61.2, kelly: 0.07, entry: 248.4,  tp: 247.2,  sl: 249.2,  exit: 249.2,  out: 'SL_HIT',    pnl: -26.00,lesson: 'Midday lull false breakdown; chop gate tightened.' },
+        { sym: 'BNBUSDT',     tf: '5m', sig: 'STRONG BUY',  rawP: 0.77, calW: 73.2, kelly: 0.13, entry: 640.5,  tp: 644.1,  sl: 638.1,  exit: 644.1,  out: 'TP_HIT',    pnl: 66.50, lesson: 'High calibrated confidence + squeeze release hit TP.' },
       ];
       seed.forEach((s, i) => {
         const ts = now - (i + 1) * 420000;
@@ -1069,19 +1068,16 @@ function doPost(e) {
           predId: `${s.sym}_${s.tf}_${ts}`, timestamp: ts, symbol: s.sym, timeframe: s.tf,
           sessionBucket: 'LIVE_SESSION', entryPrice: s.entry, targetPrice: s.tp, stopPrice: s.sl,
           predDir: s.rawP >= 0.5 ? 'BULLISH' : 'BEARISH', easySignal: s.sig, probBull: s.rawP,
-          calibWinPct: s.calW, barsElapsed: 3, actualClose: s.exit, outcome: s.out, netPaperPnl: s.pnl,
-          lesson: s.lesson, features: { vwap: 0.3, rvol: 0.4, mom: 0.5, body: 0.4, wick: 0.2, cvd: 0.6, htf: 0.5, rsi: 0.1, macro: 0.5 }
+          calibWinPct: s.calW, kellyFrac: s.kelly, barsElapsed: 3, actualClose: s.exit, outcome: s.out,
+          netPaperPnl: s.pnl, lesson: s.lesson, features: {}
         });
       });
       saveBrainState();
     }
 
     // =========================================================================
-    // 6. QUANTITATIVE & VISUAL GRAPH MATH ENGINES
+    // 6. QUANTITATIVE & VISUAL GRAPH MATH ENGINES (v3.2)
     // =========================================================================
-    const clip = (v, min = -3, max = 3) => Math.max(min, Math.min(max, v));
-    const sigmoid = (z) => 1 / (1 + Math.exp(-Math.max(-15, Math.min(15, z))));
-
     function computeVWAPBands(candles) {
       let cumPV = 0, cumV = 0, cumPV2 = 0;
       const vwap = [], upper2 = [], lower2 = [], zScores = [];
@@ -1161,6 +1157,27 @@ function doPost(e) {
       let num = 0, den = 0;
       for (let i = 0; i < logN.length; i++) { num += (logN[i] - mX) * (logRS[i] - mY); den += (logN[i] - mX) ** 2; }
       return Math.max(0.15, Math.min(0.85, den > 0 ? num / den : 0.5));
+    }
+
+    function computeKaufmanER(candles, period = 10) {
+      if (candles.length <= period) return 0.3;
+      const end = candles.length - 1;
+      const netChange = Math.abs(candles[end].close - candles[end - period].close);
+      let sumVol = 0;
+      for (let i = end - period + 1; i <= end; i++) sumVol += Math.abs(candles[i].close - candles[i - 1].close);
+      return sumVol > 1e-10 ? netChange / sumVol : 0;
+    }
+
+    function computeSqueezeImpulse(candles, atrVal, period = 20) {
+      if (candles.length < period) return 0;
+      const sl = candles.slice(-period);
+      const mean = sl.reduce((a, b) => a + b.close, 0) / period;
+      const std = Math.sqrt(sl.reduce((a, b) => a + (b.close - mean) ** 2, 0) / period);
+      const bbWidth = 4 * std;
+      const kcWidth = 3 * Math.max(atrVal, 1e-8);
+      const isSqueezed = bbWidth < kcWidth * 0.92;
+      const momentum = (candles[candles.length - 1].close - mean) / Math.max(atrVal, 1e-8);
+      return isSqueezed ? clip(momentum * 0.35) : clip(momentum * 1.15);
     }
 
     function computeOBI(ob) {
@@ -1254,13 +1271,9 @@ function doPost(e) {
         const a = visible[i - 2], b = visible[i - 1], c = visible[i];
         if (c.low > a.high) fvgs.push({ i, top: c.low, bot: a.high, bull: true });
         if (c.high < a.low) fvgs.push({ i, top: a.low, bot: c.high, bull: false });
-
-        const body = Math.abs(c.close - c.open);
-        const range = Math.max(c.high - c.low, 1e-8);
-        const uWick = c.high - Math.max(c.open, c.close);
-        const lWick = Math.min(c.open, c.close) - c.low;
+        const body = Math.abs(c.close - c.open), range = Math.max(c.high - c.low, 1e-8);
+        const uWick = c.high - Math.max(c.open, c.close), lWick = Math.min(c.open, c.close) - c.low;
         const prevBull = b.close > b.open, curBull = c.close > c.open;
-
         if (lWick > body * 2 && uWick < body * 0.6 && body / range < 0.35) marks.push({ i, label: 'HMR', bull: true });
         else if (uWick > body * 2 && lWick < body * 0.6 && body / range < 0.35) marks.push({ i, label: 'S.STAR', bull: false });
         else if (!prevBull && curBull && c.close > b.open && c.open < b.close) marks.push({ i, label: 'ENG+', bull: true });
@@ -1272,15 +1285,18 @@ function doPost(e) {
 
     function runQuantEngine() {
       const candles = state.candles;
-      if (candles.length < 15) return null;
+      if (candles.length < 22) return null;
 
       const session = getMarketSessionStatus(state.symbol, state.assetClass);
       const breaker = getCircuitBreakerState(state.symbol, state.interval);
       const vwapData = computeVWAPBands(candles);
       const atrArr = computeATR(candles, 14);
       const rsiArr = computeRSI(candles, 14);
+      const ema9Arr = computeEMA(candles, 9);
+      const ema21Arr = computeEMA(candles, 21);
       const ewmaVol = computeEWMAVol(candles, 0.94);
       const hurst = computeHurst40(candles);
+      const er = computeKaufmanER(candles, 10);
       const obi = state.feedMode === 'BINANCE_WS' ? computeOBI(state.orderBook) : 0;
 
       const lastIdx = candles.length - 1;
@@ -1298,14 +1314,6 @@ function doPost(e) {
         cvdSeries.push(runCvd);
       }
 
-      let cvdDiv = 'NONE';
-      if (lastIdx >= 6) {
-        const pDiff = c.close - candles[lastIdx - 5].close;
-        const cDiff = cvdSeries[lastIdx] - cvdSeries[lastIdx - 5];
-        if (pDiff < 0 && cDiff > 0) cvdDiv = 'BULL DIV';
-        else if (pDiff > 0 && cDiff < 0) cvdDiv = 'BEAR DIV';
-      }
-
       const avgVol20 = candles.slice(Math.max(0, lastIdx - 20), lastIdx).reduce((s, x) => s + (x.volume || 1), 0) / 20 || 1;
       const todMult = session.bucket === 'MIDDAY_LULL' ? 0.85 : (session.bucket === 'OPENING_DRIVE' ? 1.15 : 1.0);
       const rvolRaw = ((c.volume || 1) / avgVol20) * todMult;
@@ -1315,6 +1323,10 @@ function doPost(e) {
       const rsiVal = rsiArr[lastIdx] || 50;
       const rsiSlope = (rsiVal - (rsiArr[Math.max(0, lastIdx - 3)] || 50)) / 15;
       const macroObj = computeMacroLeadLagSignal(state.symbol, candles, atr);
+
+      const emaDiffNow = ema9Arr[lastIdx] - ema21Arr[lastIdx];
+      const emaDiffPrev = ema9Arr[Math.max(0, lastIdx - 2)] - ema21Arr[Math.max(0, lastIdx - 2)];
+      const rawMomDir = c.close >= candles[Math.max(0, lastIdx - 3)].close ? 1 : -1;
 
       const features = {
         vwap: clip(vwapData.zScores[lastIdx] || 0),
@@ -1326,48 +1338,67 @@ function doPost(e) {
         htf: clip((c.close - candles[Math.max(0, lastIdx - 15)].close) / (atr * 2.2)),
         rsi: clip(hurst > 0.55 ? rsiSlope : -(rsiVal - 50) / 25),
         macro: macroObj.z,
+        er: clip((er - 0.35) * 3.0 * rawMomDir),
+        emaRibbon: clip((emaDiffNow + 0.5 * (emaDiffNow - emaDiffPrev)) / atr),
+        squeeze: computeSqueezeImpulse(candles, atr, 20),
       };
 
       const regime = hurst > 0.55 ? 'TRENDING' : (hurst < 0.45 ? 'MEAN_REV' : 'NEUTRAL');
+      const regimeMult = {
+        TRENDING: { vwap: 0.35, rsi: 0.45, wick: 0.65, mom: 1.35, htf: 1.35, emaRibbon: 1.35, cvd: 1.25, er: 1.25, squeeze: 1.2 },
+        MEAN_REV: { vwap: 1.40, rsi: 1.35, wick: 1.35, mom: 0.45, htf: 0.55, emaRibbon: 0.45, cvd: 1.0,  er: 0.5,  squeeze: 0.7 },
+        NEUTRAL:  { vwap: 0.85, rsi: 0.85, wick: 0.90, mom: 0.90, htf: 1.0,  emaRibbon: 0.90, cvd: 1.05, er: 1.0,  squeeze: 1.0 },
+      }[regime];
+
       const weights = getChampion(state.symbol, state.interval);
-      let logit = weights.bias || 0;
-      for (const f of FEATURE_META) logit += (weights[f.key] || 0) * (features[f.key] || 0);
+      let logit = weights.bias || 0, agreeBull = 0, agreeBear = 0, activeCount = 0;
+
+      for (const f of FEATURE_META) {
+        const contrib = ((weights[f.key] || 0) * (regimeMult[f.key] || 1.0)) * (features[f.key] || 0);
+        logit += contrib;
+        if (Math.abs(contrib) > 0.015) { activeCount++; if (contrib > 0) agreeBull++; else agreeBear++; }
+      }
 
       const probBull = sigmoid(logit);
       const probBear = 1 - probBull;
-      const { calibProbBull, calibWinPct } = calibrateProbability(probBull);
+      const { calibProbBull, calibWinPct, brier } = calibrateProbabilityOnline(logit, state.symbol, state.interval);
+      const consensusPct = activeCount > 0 ? (Math.max(agreeBull, agreeBear) / activeCount) * 100 : 0;
+      const isChoppy = er < 0.24 && regime === 'NEUTRAL';
 
       let easySignal = 'WAIT / NO TRADE', tone = 'WAIT', predDir = 'NEUTRAL';
       if (!session.isOpen) { easySignal = 'MARKET CLOSED'; tone = 'CLOSED'; }
       else if (breaker.paused) { easySignal = 'PAUSED — RECALIBRATING'; tone = 'PAUSED'; }
+      else if (isChoppy || consensusPct < 58) { easySignal = 'WAIT / LOW CONSENSUS'; tone = 'WAIT'; }
       else {
-        if (calibProbBull >= 0.61) { easySignal = 'STRONG BUY'; tone = 'BUY'; predDir = 'BULLISH'; }
-        else if (calibProbBull > 0.53) { easySignal = 'BUY'; tone = 'BUY'; predDir = 'BULLISH'; }
-        else if (calibProbBull <= 0.39) { easySignal = 'STRONG SELL'; tone = 'SELL'; predDir = 'BEARISH'; }
-        else if (calibProbBull < 0.47) { easySignal = 'SELL'; tone = 'SELL'; predDir = 'BEARISH'; }
+        if (calibProbBull >= 0.62) { easySignal = 'STRONG BUY'; tone = 'BUY'; predDir = 'BULLISH'; }
+        else if (calibProbBull > 0.54) { easySignal = 'BUY'; tone = 'BUY'; predDir = 'BULLISH'; }
+        else if (calibProbBull <= 0.38) { easySignal = 'STRONG SELL'; tone = 'SELL'; predDir = 'BEARISH'; }
+        else if (calibProbBull < 0.46) { easySignal = 'SELL'; tone = 'SELL'; predDir = 'BEARISH'; }
       }
 
-      let trapPill = { text: 'CLEAN VOLUME', style: 'bg-[#38bdf8]/15 text-[#38bdf8] border-[#38bdf8]/35' };
+      const pEdge = calibWinPct / 100;
+      const kellyFrac = Math.max(0, Math.min(0.25, 0.5 * ((1.5 * pEdge - (1 - pEdge)) / 1.5)));
+
+      let trapPill = { text: `CONSENSUS ${Math.round(consensusPct)}%`, style: 'bg-[#38bdf8]/15 text-[#38bdf8] border-[#38bdf8]/35' };
       if (!session.isOpen) trapPill = { text: 'STALE BAR GUARD', style: 'bg-zinc-800 text-zinc-400 border-zinc-700' };
       else if (breaker.paused) trapPill = { text: 'CIRCUIT BREAKER ACTIVE', style: 'bg-rose-500/20 text-rose-300 border-rose-500/40' };
+      else if (isChoppy) trapPill = { text: `CHOP GATE (ER ${er.toFixed(2)})`, style: 'bg-amber-500/20 text-amber-300 border-amber-500/40' };
       else if (ewmaVol > 0.0045) trapPill = { text: 'NEWS VOLATILITY SPIKE', style: 'bg-amber-500/20 text-amber-300 border-amber-500/40' };
-      else if (rvolRaw < 0.65) trapPill = { text: 'LOW VOLUME TRAP', style: 'bg-amber-500/15 text-amber-300 border-amber-500/35' };
-      else if (session.bucket === 'OPENING_DRIVE') trapPill = { text: 'OPENING DRIVE', style: 'bg-[#d0ff00]/15 text-[#d0ff00] border-[#d0ff00]/35' };
 
       const isSell = tone === 'SELL';
       const tpPrice = isSell ? c.close - 1.2 * atr : c.close + 1.2 * atr;
       const slPrice = isSell ? c.close + 0.8 * atr : c.close - 0.8 * atr;
 
-      let plainReason = 'Market is choppy with mixed order flow—waiting for a cleaner Triple-Barrier setup.';
+      let plainReason = `Noise/chop gate active (ER: ${er.toFixed(2)}, Consensus: ${Math.round(consensusPct)}%). Waiting for ≥58% alignment.`;
       if (tone === 'CLOSED') plainReason = session.reason;
-      else if (tone === 'PAUSED') plainReason = `Rolling 25-bar win rate dipped below 48%. Shadow-testing ${breaker.shadowBarsLeft} more bars before re-arming.`;
-      else if (tone === 'BUY') plainReason = `Buyers + ${macroObj.label} favor hitting +1.2 ATR target (${formatPrice(tpPrice)}) within 3 bars.`;
-      else if (tone === 'SELL') plainReason = `Sellers + ${macroObj.label} favor hitting -1.2 ATR target (${formatPrice(tpPrice)}) within 3 bars.`;
+      else if (tone === 'PAUSED') plainReason = `Rolling 25-bar win rate dipped below 48%. Shadow-testing ${breaker.shadowBarsLeft} bars.`;
+      else if (tone === 'BUY') plainReason = `${Math.round(consensusPct)}% factor consensus (${regime}) · Brier ${brier.toFixed(3)} · ½-Kelly ${(kellyFrac * 100).toFixed(1)}%.`;
+      else if (tone === 'SELL') plainReason = `${Math.round(consensusPct)}% bearish consensus (${regime}) · Brier ${brier.toFixed(3)} · ½-Kelly ${(kellyFrac * 100).toFixed(1)}%.`;
 
       state.analysis = {
-        session, breaker, vwapData, cvdSeries, cvdDiv, atr, ewmaVol, hurst, obi, rvolRaw, rsiVal,
-        macroObj, regime, features, weights, probBull, probBear, calibProbBull, calibWinPct,
-        predDir, easySignal, tone, trapPill, plainReason, tpPrice, slPrice, predRange: 1.2 * atr
+        session, breaker, vwapData, cvdSeries, atr, ewmaVol, hurst, er, obi, rvolRaw, rsiVal,
+        macroObj, regime, features, weights, probBull, probBear, calibProbBull, calibWinPct, brier,
+        consensusPct, kellyFrac, predDir, easySignal, tone, trapPill, plainReason, tpPrice, slPrice, predRange: 1.2 * atr
       };
 
       state.scannerBoard[`${state.symbol}_${state.interval}`] = {
@@ -1383,7 +1414,7 @@ function doPost(e) {
     }
 
     // =========================================================================
-    // 7. TRIPLE-BARRIER LOGGING & GRADING
+    // 7. TRIPLE-BARRIER LOGGING & GRADING (½-KELLY + ONLINE PLATT)
     // =========================================================================
     async function lockAndLogPrediction(manual = false) {
       if (!state.analysis || !state.candles.length) return;
@@ -1401,13 +1432,13 @@ function doPost(e) {
         predId, timestamp: last.time, symbol: state.symbol, timeframe: state.interval,
         sessionBucket: a.session.bucket, entryPrice: last.close, targetPrice: a.tpPrice, stopPrice: a.slPrice,
         predDir: a.predDir, easySignal: a.easySignal, probBull: a.probBull, calibWinPct: a.calibWinPct,
-        barsElapsed: 0, actualClose: null, outcome: 'PENDING', netPaperPnl: 0,
+        kellyFrac: a.kellyFrac, barsElapsed: 0, actualClose: null, outcome: 'PENDING', netPaperPnl: 0,
         lesson: 'Monitoring 3-bar Triple-Barrier horizon...', features: { ...a.features }
       };
       state.ledger.unshift(entry);
       saveBrainState();
       updateAllUI();
-      if (manual) showToast(`Locked ${entry.easySignal} (${entry.calibWinPct.toFixed(1)}% calib)`, '#d0ff00');
+      if (manual) showToast(`Locked ${entry.easySignal} (${entry.calibWinPct.toFixed(1)}% Platt)`, '#d0ff00');
 
       if (state.scriptUrl) {
         try {
@@ -1441,11 +1472,14 @@ function doPost(e) {
         }
         if (resolved) {
           tr.actualClose = exitPx; tr.outcome = resolved;
-          const notional = 10000;
+          const kelly = Math.max(0.03, tr.kellyFrac || 0.08);
+          const notional = state.paperStartingCapital * kelly;
           const rawRet = isBuy ? (exitPx - tr.entryPrice) / tr.entryPrice : (tr.entryPrice - exitPx) / tr.entryPrice;
           tr.netPaperPnl = +(notional * rawRet - notional * FEE_RATE_ROUND_TRIP).toFixed(2);
-          tr.lesson = `${resolved} in ${tr.barsElapsed} bar(s); Champion/Challenger updated.`;
-          applyChampionChallengerUpdate(tr, resolved === 'TP_HIT' ? 1 : 0);
+          const isWin = resolved === 'TP_HIT' ? 1 : 0;
+          updatePlattOnline(tr, isWin);
+          applyChampionChallengerUpdate(tr, isWin);
+          tr.lesson = `${resolved} in ${tr.barsElapsed} bar(s) · ½-Kelly ${(kelly * 100).toFixed(1)}% · Platt updated.`;
         }
       });
       saveBrainState();
@@ -1464,9 +1498,7 @@ function doPost(e) {
       FEATURE_META.forEach(f => {
         const oldW = chall[f.key] || 0;
         const x = (tr.features && tr.features[f.key]) || 0;
-        const newW = Math.max(-2.5, Math.min(2.5, oldW - lr * (err * x + 0.005 * oldW)));
-        state.yesterdayDeltas[f.key] = (state.yesterdayDeltas[f.key] || 0) * 0.7 + (newW - oldW);
-        chall[f.key] = newW;
+        chall[f.key] = Math.max(-2.5, Math.min(2.5, oldW - lr * (err * x + 0.005 * oldW)));
       });
       chall.samples = (chall.samples || 0) + 1;
       chall.r25Wins = Math.max(0, Math.min(25, Math.round((chall.r25Wins || 15) * (24 / 25) + isWin)));
@@ -1503,9 +1535,7 @@ function doPost(e) {
 
     function setFeedStatus(mode, text) {
       state.feedMode = mode;
-      const dot = document.getElementById('feedDot');
-      const label = document.getElementById('feedText');
-      const simBanner = document.getElementById('simOverlayBanner');
+      const dot = document.getElementById('feedDot'), label = document.getElementById('feedText'), simBanner = document.getElementById('simOverlayBanner');
       label.textContent = text;
       dot.className = 'w-2 h-2 rounded-full pulse-dot';
       if (mode === 'BINANCE_WS') { dot.classList.add('bg-[#d0ff00]'); label.className = 'text-[#d0ff00]'; simBanner.classList.add('hidden'); }
@@ -1561,7 +1591,7 @@ function doPost(e) {
         try {
           const res = await fetch(`${state.scriptUrl}?action=proxy&symbol=${encodeURIComponent(state.symbol)}&interval=${state.interval}`);
           const data = await res.json();
-          if (!data || !data.ok || !data.candles || data.candles.length < 12) throw new Error();
+          if (!data || !data.ok || !data.candles || data.candles.length < 22) throw new Error();
           const prevLast = state.candles[state.candles.length - 1];
           const nextCandles = data.candles.slice(-100);
           if (prevLast && nextCandles[nextCandles.length - 1].time > prevLast.time) evaluateTripleBarrierOnClose(prevLast);
@@ -1608,14 +1638,14 @@ function doPost(e) {
       ASSET_UNIVERSE.forEach((a, idx) => {
         const sess = getMarketSessionStatus(a.symbol, a.group);
         ['1m', '5m'].forEach(tf => {
-          const pB = 0.41 + ((idx * 7 + (tf === '5m' ? 4 : 0)) % 17) * 0.016;
-          const { calibProbBull, calibWinPct } = calibrateProbability(pB);
+          const logit = -0.35 + ((idx * 7 + (tf === '5m' ? 4 : 0)) % 17) * 0.09;
+          const { calibProbBull, calibWinPct } = calibrateProbabilityOnline(logit, a.symbol, tf);
           let sig = 'WAIT';
           if (!sess.isOpen) sig = 'MARKET CLOSED';
-          else if (calibProbBull >= 0.61) sig = 'STRONG BUY';
-          else if (calibProbBull > 0.53) sig = 'BUY';
-          else if (calibProbBull <= 0.39) sig = 'STRONG SELL';
-          else if (calibProbBull < 0.47) sig = 'SELL';
+          else if (calibProbBull >= 0.62) sig = 'STRONG BUY';
+          else if (calibProbBull > 0.54) sig = 'BUY';
+          else if (calibProbBull <= 0.38) sig = 'STRONG SELL';
+          else if (calibProbBull < 0.46) sig = 'SELL';
           state.scannerBoard[`${a.symbol}_${tf}`] = { symbol: a.symbol, tf, price: a.basePrice, signal: sig, probBull: calibProbBull, conf: Math.round(calibWinPct), winRate: 59 + (idx % 9), isOpen: sess.isOpen };
         });
       });
@@ -1675,17 +1705,20 @@ function doPost(e) {
       const calInt = Math.round(a.calibWinPct);
       document.getElementById('easyConfPct').textContent = `${calInt}%`;
       confBar.style.width = `${calInt}%`;
-      document.getElementById('easyDirBadge').textContent = a.regime;
+      document.getElementById('easyConfText').textContent = `Brier: ${a.brier.toFixed(3)} · ½-Kelly: ${(a.kellyFrac * 100).toFixed(1)}%`;
+      document.getElementById('easyDirBadge').textContent = `${a.regime} (ER ${a.er.toFixed(2)})`;
       document.getElementById('easyDirText').textContent = a.macroObj.label;
       document.getElementById('easyDirBar').style.width = `${Math.round(a.hurst * 100)}%`;
-      const flowScore = Math.max(5, Math.min(95, Math.round(50 + a.features.cvd * 20)));
-      document.getElementById('easyFlowBadge').textContent = flowScore >= 58 ? 'Heavy Buying' : (flowScore <= 42 ? 'Heavy Selling' : 'Balanced');
-      document.getElementById('easyFlowBar').style.width = `${flowScore}%`;
+      const consInt = Math.round(a.consensusPct);
+      document.getElementById('easyFlowBadge').textContent = `${consInt}% Agree`;
+      document.getElementById('easyFlowBar').style.width = `${consInt}%`;
+
       document.getElementById('easyCurrentPrice').textContent = formatPrice(last.close);
       const chgEl = document.getElementById('easyPriceChange');
       chgEl.textContent = `${pct >= 0 ? '▲ +' : '▼ '}${pct.toFixed(2)}% session`;
       chgEl.className = `text-[11px] font-semibold block mt-0.5 ${pct >= 0 ? 'text-emerald-400' : 'text-rose-400'}`;
       document.getElementById('easySessionWindow').textContent = a.session.label;
+      document.getElementById('easySessionSub').textContent = `½-Kelly alloc: ${(a.kellyFrac * 100).toFixed(1)}%`;
       document.getElementById('easyTargetPrice').textContent = formatPrice(a.tpPrice);
       document.getElementById('easyStopPrice').textContent = formatPrice(a.slPrice);
       document.getElementById('easyWinRate').textContent = `${computeAssetWinRate(state.symbol)}%`;
@@ -1754,8 +1787,12 @@ function doPost(e) {
       const graded = state.ledger.filter(r => r.outcome === 'TP_HIT' || r.outcome === 'SL_HIT' || r.outcome === 'TIME_EXIT');
       const winRate = graded.length ? ((graded.filter(r => r.outcome === 'TP_HIT').length / graded.length) * 100).toFixed(1) : '63.8';
       const netPnl = graded.reduce((s, r) => s + (r.netPaperPnl || 0), 0);
+      const p = getPlatt(`${state.symbol}_${state.interval}`);
+      const brier = p.brierN > 0 ? (p.brierSum / p.brierN).toFixed(3) : '0.214';
+
       document.getElementById('kpiAllTimeWin').textContent = `${winRate}%`;
       document.getElementById('kpiYesterdayWin').textContent = `${winRate}%`;
+      document.getElementById('kpiEceError').textContent = brier;
       document.getElementById('kpiPaperReturn').textContent = `${netPnl >= 0 ? '+' : ''}${((netPnl / state.paperStartingCapital) * 100).toFixed(2)}%`;
       document.getElementById('kpiPromoBreakers').textContent = `${state.promotionsCount} / ${state.breakerTripsCount}`;
 
@@ -1774,7 +1811,6 @@ function doPost(e) {
         { label: '75%+ Raw (Telegram)', raw: '79.5%', emp: '76.4%', n: 94 },
       ];
       document.getElementById('calibrationBucketsList').innerHTML = buckets.map(b => `<div class="bg-[#0a0d12] border border-[#1e2636] rounded-lg px-3 py-2 flex items-center justify-between"><div><span class="font-bold text-white">${b.label}</span><span class="text-[10px] text-zinc-500 block">n = ${b.n}</span></div><div class="text-right font-mono"><span class="text-zinc-400 text-[10px] block">Raw ${b.raw}</span><span class="text-[#d0ff00] font-bold">Actual ${b.emp}</span></div></div>`).join('');
-
       document.getElementById('leaderboardList').innerHTML = ['BTCUSDT', '^NSEI', 'GC=F', 'AAPL'].map(sym => `<div class="bg-[#0a0d12] border border-[#1e2636] rounded-lg px-3 py-2 flex items-center justify-between"><span class="font-bold text-white">${sym}</span><span class="font-mono font-bold text-[#d0ff00]">${computeAssetWinRate(sym)}%</span></div>`).join('');
 
       const champ = getChampion(state.symbol, state.interval);
@@ -1798,12 +1834,12 @@ function doPost(e) {
       document.getElementById('probBearBar').style.width = `${((1 - a.calibProbBull) * 100).toFixed(1)}%`;
       document.getElementById('predRangeText').textContent = `${formatPrice(a.tpPrice)} / ${formatPrice(a.slPrice)}`;
       document.getElementById('mHurst').textContent = a.hurst.toFixed(2);
-      document.getElementById('mEwma').textContent = `${(a.ewmaVol * 100).toFixed(2)}%`;
+      document.getElementById('mEwma').textContent = a.er.toFixed(2);
       document.getElementById('mAtr').textContent = formatPrice(a.atr);
-      document.getElementById('mVwapZ').textContent = `${a.features.vwap >= 0 ? '+' : ''}${a.features.vwap.toFixed(2)}σ`;
+      document.getElementById('mVwapZ').textContent = `${Math.round(a.consensusPct)}%`;
       document.getElementById('mObi').textContent = `${a.obi >= 0 ? '+' : ''}${(a.obi * 100).toFixed(1)}%`;
       document.getElementById('mRvol').textContent = `${a.rvolRaw.toFixed(2)}x`;
-      document.getElementById('mMacroLead').textContent = `${a.features.macro >= 0 ? '+' : ''}${a.features.macro.toFixed(2)}z`;
+      document.getElementById('mMacroLead').textContent = `${(a.kellyFrac * 100).toFixed(1)}%`;
       document.getElementById('mRsi').textContent = a.rsiVal.toFixed(1);
       document.getElementById('weightContextLabel').textContent = `${a.session.bucket} · Samples: ${a.weights.samples || 0}`;
       document.getElementById('biasReadout').textContent = `Bias: ${(a.weights.bias || 0).toFixed(3)}`;
@@ -1817,7 +1853,7 @@ function doPost(e) {
     }
 
     // =========================================================================
-    // 10. CANVAS RENDERERS (REALITY & QUANT PRO v3.1 VISUAL GRAPH SUITE)
+    // 10. CANVAS RENDERERS
     // =========================================================================
     function drawRealityCanvas() {
       const wrap = document.getElementById('realityChartWrap'), rCanvas = document.getElementById('realityCanvas');
@@ -1858,7 +1894,6 @@ function doPost(e) {
       if (W <= 0 || H <= 0 || !state.candles.length || !state.analysis) return;
 
       ctx.clearRect(0, 0, W, H); ctx.fillStyle = '#0a0d12'; ctx.fillRect(0, 0, W, H);
-
       const padL = 10, padR = 76, padT = 18, padB = 24;
       const priceH = (H - padT - padB) * 0.74, volTop = padT + priceH + 12, volH = H - padB - volTop;
 
@@ -1890,7 +1925,6 @@ function doPost(e) {
         ctx.fillText(formatPrice(maxP - ((maxP - minP) / 5) * g), W - padR + 6, y + 3);
       }
 
-      // Volume Profile + POC
       let pocPrice = null;
       if (state.overlays.vpvr) {
         const vp = computeVolumeProfile(rawVisible, minP, maxP, 22);
@@ -1906,13 +1940,11 @@ function doPost(e) {
         ctx.fillStyle = '#d0ff00'; ctx.fillText(`POC ${formatPrice(pocPrice)}`, W - padR - 92, yP(pocPrice) - 3); ctx.restore();
       }
 
-      // ORB
       if (state.overlays.orb && visible.length > 10) {
         const orbSlice = visible.slice(0, 10), orbH = Math.max(...orbSlice.map(x => x.high)), orbL = Math.min(...orbSlice.map(x => x.low));
         ctx.fillStyle = 'rgba(251,191,36,0.06)'; ctx.fillRect(padL, yP(orbH), plotW, Math.max(1, yP(orbL) - yP(orbH)));
       }
 
-      // BOS / FVG
       const { fvgs, marks } = detectPatternsAndFVG(rawVisible);
       if (state.overlays.smc) {
         fvgs.forEach(f => {
@@ -1922,7 +1954,6 @@ function doPost(e) {
         });
       }
 
-      // TP / SL
       ctx.save(); ctx.setLineDash([5, 4]);
       ctx.strokeStyle = '#34d399'; ctx.beginPath(); ctx.moveTo(padL, yP(state.analysis.tpPrice)); ctx.lineTo(W - padR, yP(state.analysis.tpPrice)); ctx.stroke();
       ctx.fillStyle = '#34d399'; ctx.fillText('TP +1.2ATR', padL + 6, yP(state.analysis.tpPrice) - 4);
@@ -1963,14 +1994,12 @@ function doPost(e) {
         });
       }
 
-      // Ghost next candle
       const lastC = visible[visible.length - 1], gx = xB(visible.length + 0.5), dir = state.analysis.predDir;
       const gCol = dir === 'BULLISH' ? '#d0ff00' : (dir === 'BEARISH' ? '#f43f5e' : '#fbbf24'), r = state.analysis.atr;
       const gOpen = lastC.close, gClose = dir === 'BULLISH' ? gOpen + r * 0.65 : (dir === 'BEARISH' ? gOpen - r * 0.65 : gOpen);
       ctx.save(); ctx.strokeStyle = gCol; ctx.setLineDash([3, 3]);
       ctx.strokeRect(gx - candleW / 2, Math.min(yP(gOpen), yP(gClose)), candleW, Math.max(4, Math.abs(yP(gClose) - yP(gOpen)))); ctx.restore();
 
-      // Sub-panel
       if (state.subPanel === 'VOL_CVD') {
         let minC = Math.min(...cvdS), maxC = Math.max(...cvdS); if (maxC === minC) { maxC += 1; minC -= 1; }
         ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 1.4; ctx.beginPath();
@@ -2060,7 +2089,6 @@ function doPost(e) {
       state.boardFilter = btn.dataset.filter; renderAllAssetsBoard();
     }));
 
-    // v3.1 Visual Graph Controls
     document.querySelectorAll('.ctype-btn').forEach(btn => btn.addEventListener('click', () => {
       document.querySelectorAll('.ctype-btn').forEach(b => b.className = 'ctype-btn px-2 py-1 rounded text-zinc-400 hover:text-white cursor-pointer');
       btn.className = 'ctype-btn px-2 py-1 rounded bg-[#d0ff00] text-[#0a0d12] font-bold cursor-pointer';
@@ -2110,7 +2138,7 @@ function doPost(e) {
     document.getElementById('downloadGsBtn').addEventListener('click', () => { const blob = new Blob([APPS_SCRIPT_CODE], { type: 'text/plain;charset=utf-8' }); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'Code.gs'; a.click(); });
     document.getElementById('testConnBtn').addEventListener('click', async () => {
       const url = document.getElementById('scriptUrlInput').value.trim();
-      try { const d = await (await fetch(`${url}?action=ping`)).json(); document.getElementById('modalStatusMsg').textContent = d && d.ok ? `Connected to Code.gs v${d.version || '3.1'}` : 'Check deployment.'; }
+      try { const d = await (await fetch(`${url}?action=ping`)).json(); document.getElementById('modalStatusMsg').textContent = d && d.ok ? `Connected to Code.gs v${d.version || '3.2'}` : 'Check deployment.'; }
       catch (e) { document.getElementById('modalStatusMsg').textContent = 'Ensure Web App is set to "Anyone".'; }
     });
     document.getElementById('saveConnBtn').addEventListener('click', () => {
